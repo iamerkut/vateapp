@@ -1,0 +1,29 @@
+{
+  "name": "anrufix-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "test": "npm run build -w apps/api && npm test -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:worker": "npm run worker -w apps/api",
+    "db:migrate": "npm run migrate -w apps/api",
+    "db:seed": "npm run seed -w apps/api",
+    "admin": "npm run admin -w apps/api --",
+    "setup": "node scripts/setup.mjs",
+    "test:ui": "npm run test:ui -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,css}\" \"apps/*/tests/*.{mjs,ts}\" \"docs/*.md\" \"*.{md,json,yaml}\" \"scripts/*.mjs\""
+  },
+  "devDependencies": {
+    "prettier": "3.9.8"
+  }
+}

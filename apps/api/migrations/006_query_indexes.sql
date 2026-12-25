@@ -1,0 +1,10 @@
+CREATE INDEX IF NOT EXISTS calls_member_a ON calls(member_a,created_at DESC);
+CREATE INDEX IF NOT EXISTS calls_member_b ON calls(member_b,created_at DESC);
+CREATE INDEX IF NOT EXISTS friendships_user_b ON friendships(user_b);
+CREATE INDEX IF NOT EXISTS friend_requests_to ON friend_requests(to_id,status);
+CREATE INDEX IF NOT EXISTS blocks_target ON blocks(target_id);
+CREATE INDEX IF NOT EXISTS ratings_target ON ratings(target_id);
+CREATE INDEX IF NOT EXISTS reports_created ON reports(created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_payment ON orders(payment_id);
+CREATE INDEX IF NOT EXISTS subscriptions_customer ON subscriptions(customer_id);
+CREATE INDEX IF NOT EXISTS users_active_call ON users(active_call_id) WHERE active_call_id IS NOT NULL;

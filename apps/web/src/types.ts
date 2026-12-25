@@ -1,0 +1,135 @@
+export type PageId =
+  | 'home'
+  | 'matching'
+  | 'call'
+  | 'summary'
+  | 'friends'
+  | 'history'
+  | 'credits'
+  | 'gold'
+  | 'profile'
+  | 'preferences'
+  | 'matching-preferences'
+  | 'privacy'
+  | 'terms'
+  | 'community'
+  | 'cookies'
+  | 'payments'
+  | 'imprint'
+  | 'security'
+  | 'blocked'
+  | 'delete'
+  | 'help'
+  | 'invite'
+  | 'login'
+  | 'signup'
+  | 'install'
+  | 'cancel'
+  | 'withdraw'
+  | 'admin';
+export type Theme = 'system' | 'light' | 'dark';
+export interface Person {
+  id: string;
+  name: string;
+  city: string;
+  country: string;
+  language: string;
+  rating: number;
+  reviews: number;
+  gold: boolean;
+  color: 'coral' | 'peach' | 'sage';
+  avatar?: string | null;
+  presence?: 'online' | 'busy' | 'offline';
+}
+export interface Profile {
+  name: string;
+  email: string;
+  avatar?: string | null;
+  city: string;
+  country: string;
+  bio: string;
+  showRegion: boolean;
+  language?: string;
+  gender: 'Kadın' | 'Erkek' | 'Belirtmek istemiyorum';
+}
+export interface Preferences {
+  theme: Theme;
+  notifications: boolean;
+  reduceMotion: boolean;
+  goldAutoExtend: boolean;
+  locale?: 'tr' | 'de' | 'en';
+  onboarded?: boolean;
+}
+export interface MatchPreferences {
+  language: string;
+  country: string;
+  gender: 'Karışık' | 'Kadın' | 'Erkek';
+}
+export interface FriendRequest {
+  id: string;
+  person: Person;
+  direction: 'incoming' | 'outgoing';
+}
+export interface SentHeart {
+  person: Person;
+  callId: string;
+  intro: string;
+  card: { intro: string } | null;
+}
+export interface HistoryItem {
+  id: string;
+  person: Person;
+  date: string;
+  duration: number;
+  connected: boolean;
+  addedMinutes: number;
+  rating?: number;
+  safety?: boolean | null;
+}
+export interface Transaction {
+  id: string;
+  date: string;
+  credits: number;
+  label: string;
+  amount: number;
+  currency?: string;
+}
+export interface AppData {
+  version: 1;
+  profile: Profile;
+  preferences: Preferences;
+  matching: MatchPreferences;
+  credits: number;
+  gold: boolean;
+  goldStatus: 'active' | 'trialing' | null;
+  goldUntil: string | null;
+  goldTrialAvailable: boolean;
+  mfaEnabled?: boolean;
+  mfaRecoveryRemaining?: number;
+  friends: Person[];
+  hearts: SentHeart[];
+  requests: FriendRequest[];
+  blocked: Person[];
+  history: HistoryItem[];
+  transactions: Transaction[];
+}
+export interface CallSession {
+  id: string;
+  status: 'connecting' | 'active';
+  person: Person;
+  startedAt: number;
+  expiresAt: number;
+  addedMinutes: number;
+}
+export interface CallInvite {
+  id: string;
+  direction: 'incoming' | 'outgoing';
+  person: Person;
+  expiresAt: number;
+}
+export interface AppState {
+  data: AppData;
+  call: CallSession | null;
+  lastCall: HistoryItem | null;
+  callInvite: CallInvite | null;
+}

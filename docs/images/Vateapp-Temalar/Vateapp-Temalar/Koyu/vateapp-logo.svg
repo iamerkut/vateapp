@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 230" width="2040" height="460" role="img" aria-label="vateapp"><title>vateapp</title><g transform="translate(-10 -22) scale(.21)"><g fill="#FF9079">
+<path d="M371 276 C248 276 157 370 157 485 C157 573 209 644 286 733 C381 843 510 952 590 989 C619 1002 622 978 601 942 C548 853 525 810 525 747 C525 645 590 614 590 510 C590 386 500 276 371 276Z"/>
+<g fill="#371712" transform="rotate(-18 475 473)">
+<ellipse cx="432" cy="473" rx="22.5" ry="40.5"/><ellipse cx="518" cy="473" rx="22.5" ry="40.5"/>
+</g></g><g fill="#FFF7EB" transform="translate(1254 0) scale(-1 1)">
+<path d="M371 276 C248 276 157 370 157 485 C157 573 209 644 286 733 C381 843 510 952 590 989 C619 1002 622 978 601 942 C548 853 525 810 525 747 C525 645 590 614 590 510 C590 386 500 276 371 276Z"/>
+<g fill="#181513" transform="rotate(-18 475 473)">
+<ellipse cx="432" cy="473" rx="22.5" ry="40.5"/><ellipse cx="518" cy="473" rx="22.5" ry="40.5"/>
+</g></g></g><g transform="translate(268 65)"><g fill="none" stroke="#FFF7EB" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0L32 75Q37 87 42 75L74 0"/>
+<g transform="translate(100 0)"><circle cx="40" cy="40" r="40"/><path d="M80 0V80"/></g>
+<path d="M231 -27V53Q231 80 258 80M216 2H257"/>
+<path d="M286 36H358C358 13 342 -1 322 -1C299 -1 283 16 283 40C283 66 302 81 325 81Q342 81 354 71"/>
+<g transform="translate(389 0)"><circle cx="40" cy="40" r="40"/><path d="M80 0V80"/></g><g transform="translate(511 0)"><circle cx="40" cy="40" r="40"/><path d="M0 0V116"/></g><g transform="translate(632 0)"><circle cx="40" cy="40" r="40"/><path d="M0 0V116"/></g></g></g></svg>

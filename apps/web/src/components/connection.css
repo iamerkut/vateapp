@@ -1,0 +1,113 @@
+.heart-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rose-ink);
+  background: var(--blossom);
+}
+.heart-trigger:not(:has(span)) {
+  border-radius: 50%;
+  padding: 0;
+}
+.heart-trigger[data-state='mutual'] {
+  color: white;
+  background: linear-gradient(125deg, #c83127, #a3231f);
+}
+.heart-trigger:enabled:hover {
+  border-color: currentColor;
+}
+.room .heart-trigger:not([data-state='mutual']) {
+  color: #ffb69b;
+  border-color: #ff957850;
+  background: #ff845519;
+}
+.room .heart-trigger {
+  font-size: 13px;
+  padding-inline: 10px;
+}
+.heart-sheet {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.heart-profile {
+  border-radius: var(--control-radius);
+  background: linear-gradient(120deg, var(--blossom), var(--tint));
+  padding: 20px;
+  text-align: center;
+  color: var(--rose-ink);
+}
+.heart-profile[data-mutual='true'] {
+  background: var(--romantic-stage);
+  color: #ffbf9f;
+}
+.heart-profile[data-mutual='true'] h3 {
+  color: white;
+}
+.heart-profile h3 {
+  font-size: 21px;
+  margin-top: 9px;
+}
+.heart-profile .avatar {
+  background: var(--surface);
+  color: var(--rose-ink);
+}
+.heart-profile blockquote {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff38;
+  color: #fff;
+  font-size: 16px;
+  white-space: pre-wrap;
+}
+.heart-own,
+.heart-hint {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.heart-own strong {
+  display: block;
+  color: var(--ink);
+}
+.heart-notice {
+  color: var(--gold);
+  background: var(--gold-bg);
+  border-radius: var(--control-radius);
+  padding: 10px;
+}
+.heart-sheet .field {
+  margin: 0;
+}
+.heart-sheet .button-primary {
+  background: var(--rose);
+  color: white;
+}
+.heart-list {
+  padding: var(--card-inset);
+}
+.heart-list .social-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.heart-list .social-row:last-child {
+  padding-bottom: 0;
+}
+.heart-list .social-row:only-child {
+  padding-top: 0;
+}
+@media (max-width: 540px) {
+  .heart-list .social-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .heart-list .heart-trigger {
+    grid-column: 1 / -1;
+  }
+}

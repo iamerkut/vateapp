@@ -1,0 +1,64 @@
+.night-stage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  background: var(--stage);
+}
+.night-stage:has(.resonance[data-romantic='true']) {
+  background: var(--romantic-stage);
+}
+.night-stage :is(.story-copy p, h1) span {
+  color: var(--stage-accent);
+}
+@media (forced-colors: active) {
+  .night-stage :is(.story-copy p, h1) span {
+    color: CanvasText;
+  }
+  .night-stage .resonance {
+    display: none;
+  }
+}
+.resonance {
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+.resonance-ghosts {
+  position: absolute;
+  inset: 2% 5%;
+}
+.sound-orb {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  width: 30%;
+  display: grid;
+  place-items: center;
+  background: #ffdebb;
+  color: #54281a;
+  transform: rotate(-9deg);
+}
+.sound-orb::before,
+.sound-orb::after {
+  content: '';
+  position: absolute;
+  inset: -13%;
+  border: 1px solid #ffdfb947;
+  border-radius: 50%;
+}
+.sound-orb::after {
+  inset: -29%;
+  opacity: 0.55;
+}
+.resonance[data-romantic='true'] .sound-orb {
+  background: #ff9377;
+  color: #431e18;
+}
+.finance-gold .page-heading .sound-orb {
+  background: #ffd076;
+  color: #4b2d0a;
+}

@@ -1,0 +1,196 @@
+/* Resting styles are the end of the opening, so reduced motion shows the finished logo. */
+.ghosts {
+  --ghost-one: var(--brand);
+  --ghost-one-eyes: var(--on-brand);
+  --ghost-two: var(--ink);
+  --ghost-two-eyes: var(--bg);
+  --ghost-voice: var(--gold);
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Stages stay dark in both themes. */
+.night-stage .ghosts {
+  --ghost-one: #ff9079;
+  --ghost-one-eyes: #371712;
+  --ghost-two: #fff7eb;
+  --ghost-two-eyes: #301e1b;
+  --ghost-voice: #e8c06e;
+}
+.ghost-left {
+  fill: var(--ghost-one);
+  transform-origin: 371px 485px;
+}
+.ghost-right {
+  fill: var(--ghost-two);
+  transform-origin: 883px 485px;
+}
+.ghost-left .ghost-eyes {
+  fill: var(--ghost-one-eyes);
+}
+.ghost-right .ghost-eyes {
+  fill: var(--ghost-two-eyes);
+}
+.ghost-eyes {
+  transform-origin: 475px 473px;
+  animation: ghost-blink 4.2s linear infinite;
+}
+.ghost-right .ghost-eyes {
+  animation-delay: -1.7s;
+}
+.ghost-voice {
+  fill: var(--ghost-voice);
+}
+.ghost-voice rect {
+  transform-origin: 627px 470px;
+  animation: ghost-voice 0.7s ease-in-out infinite alternate;
+}
+.ghost-voice rect:nth-child(-n + 2) {
+  fill: var(--ghost-one);
+}
+.ghost-voice rect:nth-child(n + 4) {
+  fill: var(--ghost-two);
+}
+.ghost-voice rect:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.ghost-voice rect:nth-child(3) {
+  animation-delay: -0.2s;
+}
+.ghost-voice rect:nth-child(4) {
+  animation-delay: -0.9s;
+}
+.ghost-voice rect:nth-child(5) {
+  animation-delay: -0.35s;
+}
+.ghosts[data-mode='join'] .ghost-voice {
+  opacity: 0;
+  animation: ghost-voice-once 2.1s linear;
+}
+.ghosts[data-mode='join'] .ghost-left {
+  animation: ghost-join-left 2.1s both;
+}
+.ghosts[data-mode='join'] .ghost-right {
+  animation: ghost-join-right 2.1s both;
+}
+.ghosts[data-mode='join'] .ghost-float {
+  animation: ghost-float 4s ease-in-out 2.1s infinite;
+}
+.ghosts[data-mode='talk'] .ghost-left {
+  transform: translateX(-200px) rotate(-18deg);
+}
+.ghosts[data-mode='talk'] .ghost-right {
+  transform: translateX(200px) rotate(18deg);
+}
+.ghosts[data-mode='talk'] .ghost-float {
+  animation: ghost-float 2s ease-in-out infinite;
+}
+.ghosts[data-mode='talk'] .ghost-right .ghost-float {
+  animation-delay: -1s;
+}
+.ghosts[data-waiting] {
+  visibility: hidden;
+}
+.ghosts[data-mode='solo'] .ghost-left {
+  transform: translateX(90px) rotate(-12deg);
+}
+.ghosts[data-mode='solo'] .ghost-right {
+  display: none;
+}
+.ghosts[data-mode='solo'] .ghost-float {
+  animation: ghost-peek 3.6s ease-in-out infinite;
+  transform-origin: 590px 989px;
+}
+.ghosts[data-mode='solo'] .ghost-voice {
+  transform: translateX(260px);
+}
+.ghosts[data-mode='solo'] .ghost-voice rect:nth-child(n + 4) {
+  fill: var(--ghost-voice);
+}
+@keyframes ghost-peek {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  40% {
+    transform: translateY(-26px) rotate(7deg);
+  }
+  60% {
+    transform: translateY(-10px) rotate(5deg);
+  }
+}
+@keyframes ghost-join-left {
+  0% {
+    transform: translateX(-420px) rotate(-26deg);
+    opacity: 0;
+    animation-timing-function: var(--ease-out);
+  }
+  28%,
+  62% {
+    transform: translateX(-200px) rotate(-18deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  86% {
+    transform: translateX(14px) rotate(3deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ghost-join-right {
+  0% {
+    transform: translateX(420px) rotate(26deg);
+    opacity: 0;
+    animation-timing-function: var(--ease-out);
+  }
+  28%,
+  62% {
+    transform: translateX(200px) rotate(18deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  86% {
+    transform: translateX(-14px) rotate(-3deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ghost-voice-once {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  30%,
+  58% {
+    opacity: 1;
+  }
+  66%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ghost-voice {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@keyframes ghost-float {
+  50% {
+    transform: translateY(-22px);
+  }
+}
+@keyframes ghost-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}

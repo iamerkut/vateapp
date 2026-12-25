@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#cf322e"/>
+  <g transform="translate(64 64) scale(6)"><path id="voice" fill="#fff7eb" fill-rule="evenodd" d="M32 59C27 59 1 39 1 21C1 4 21-1 32 13C43-1 63 4 63 21C63 39 37 59 32 59Z
+    M11 28C16 28 17 17 23 17C31 17 31 35 35 35C39 35 39 21 46 21C50 21 51 27 54 27C57 27 57 32 53 32C49 32 48 28 46 28C43 28 43 43 35 43C26 43 26 25 23 25C20 25 19 34 11 34A3 3 0 0 1 11 28Z"/></g>
+</svg>

@@ -1,0 +1,17 @@
+---
+description: Anrufix fullstack product rules and architecture
+globs: "**/*"
+alwaysApply: true
+---
+- Read README.md, CURSOR-PROJECT.md and docs before edits. Preserve this monorepo.
+- UI: Turkish, mobile-first, light/dark/system themes, accessible controls. Never show fake payment or connection success in real provider mode.
+- Backend is authoritative for wallets, Gold, participants and deadlines. Never let the client set credits, role, subscription status or call expiry.
+- Call begins at 120 seconds only after both media publications are confirmed by server. 1 credit adds exactly 60 seconds to shared call. Only the requesting user's wallet is debited. Gold means free extensions while paid entitlement is valid, not a huge credit balance.
+- Lock call before wallet; lock multiple users in sorted UUID order. Use DB transactions, an append-only wallet ledger and semantic idempotency keys.
+- Require membership on every call operation. Require verified active account for matching. Honor bilateral blocks and match filters.
+- All money fulfillment uses verified server events; checkout return URLs never fulfill purchases. Check amount, currency, order identity and duplicate delivery. Do not trust client prices.
+- Keep mock providers visibly labeled and forbidden in production. Secrets stay server-side; never VITE_ prefix provider secrets.
+- Preserve HTTP-only sessions, source checks on mutations, signed webhooks, rate limits, server admin authorization and audit logs.
+- Do not replace real service adapters with placeholders to make tests pass. External service tests require user-owned test credentials. Do not deploy or charge money without authorization.
+- Add schema changes as new numbered migrations. Never alter an already deployed migration. Do not reset databases without explicit authorization.
+- Verify changes with npm run build, npm test and relevant UI/provider scenarios. State exactly which environments were tested.

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+apps/web/tests/screenshots/
+.DS_Store
+*.log
