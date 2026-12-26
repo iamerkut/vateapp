@@ -7,4 +7,3 @@ coverage/
 apps/web/tests/screenshots/
 .DS_Store
 *.log
-infra/staging/auth/

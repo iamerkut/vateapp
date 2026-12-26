@@ -1,22 +1,25 @@
-# Password-protected test site behind HTTPS. Always used together with ../../compose.yaml.
+# Password-protected test site on a server shared with other sites: the host's nginx terminates
+# HTTPS, nothing here is reachable from outside, and memory is capped so neighbours stay fast.
 services:
-  web:
-    ports: !override ['127.0.0.1:8080:80']
-    volumes: ['./infra/staging/realip.conf:/etc/nginx/conf.d/00-realip.conf:ro']
+  postgres:
+    ports: !reset []
+    mem_limit: 512m
+  redis:
+    ports: !reset []
+    mem_limit: 128m
   mailpit:
+    ports: !override ['127.0.0.1:8091:8025']
     environment:
       MP_WEBROOT: posta
       MP_MAX_MESSAGES: '500'
-  caddy:
-    image: caddy:2-alpine
-    environment:
-      SITE_HOST: ${SITE_HOST:?SITE_HOST is missing in .env}
-    ports: ['80:80', '443:443']
-    volumes:
-      - ./infra/staging/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./infra/staging/auth:/etc/caddy/auth:ro
-      - caddydata:/data
-    depends_on: [web, mailpit]
-    restart: unless-stopped
-volumes:
-  caddydata:
+    mem_limit: 128m
+  migrate:
+    mem_limit: 512m
+  api:
+    mem_limit: 512m
+  worker:
+    mem_limit: 384m
+  web:
+    ports: !override ['127.0.0.1:8090:80']
+    volumes: ['./infra/staging/realip.conf:/etc/nginx/conf.d/00-realip.conf:ro']
+    mem_limit: 64m
