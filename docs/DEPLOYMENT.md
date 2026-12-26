@@ -41,3 +41,7 @@ Entegrasyon denemesinde worker’ı durdurup tekrar başlat: süre dolmuş gör�
 - 2FA şifreleme anahtarı döndürme aracı yoktur. Telefonunu ve kurtarma kodlarını kaybeden kullanıcının 2FA’sını yönetici panelinden sıfırlamadan önce kimliğini doğrula (ör. kayıtlı e-postadan yanıt ve son ödeme bilgisi); gerekçe denetim kaydına yazılır. Arkadaş durumu (çevrimiçi/görüşmede) soket bağlantısından gelir; çok API örneğinde en geç 70 saniyede güncellenir.
 - Hız sınırları: giriş e-posta başına 15 dakikada 10, 2FA kodu giriş denemesi başına 5, doğrulama/sıfırlama e-postası 15 dakikada 3, e-posta değişikliği saatte 3, veri dışa aktarma saatte 3, şikâyet saatte 10, arkadaşlık isteği saatte 30, hesap silme denemesi 15 dakikada 5.
 - PWA yalnız sayfa açılışı için çevrimdışı ekran gösterir; API, bakiye ve görüşme durumu hiçbir zaman önbellekten verilmez.
+
+## Şifreli test sitesi
+
+Boş bir Ubuntu 24.04 sunucusunda depoyu `/opt/vateapp` içine indir ve `infra/staging/install.sh <alan-adı>` çalıştır. Alan adı yoksa `1-2-3-4.sslip.io` biçimi (sunucu IP’si) kullanılabilir. HTTPS, site parolası, güvenlik duvarı ve günlük veritabanı yedeği (aynı sunucuda, 14 gün) kurulur. Parolalar `/root/vateapp-sifreler.txt` dosyasındadır. Ödeme ve ses simülasyondur; e-postalar dışarı gitmez, `/posta/` kutusuna düşer. Bu kurulum herkese açık yayın için değildir.
