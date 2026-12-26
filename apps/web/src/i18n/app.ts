@@ -103,6 +103,7 @@ const catalog: Catalog = {
       'Audioverbindung getrennt. Dein Mikrofon bleibt stumm.',
     'Mikrofon durumu doğrulanamadı. Ses bağlantısı kapatıldı.':
       'Mikrofonstatus nicht bestätigt. Die Audioverbindung wurde getrennt.',
+    'Kabul edilince mikrofonun açılır.': 'Dein Mikrofon geht an, sobald der Anruf angenommen wird.',
     'Ses bağlantısı kesildi. Yeniden bağlanmak için “Mikrofonu bağla”ya dokun.':
       'Audioverbindung getrennt. Tippe auf „Mikrofon verbinden“, um dich neu zu verbinden.',
     'Bağlantı kurulamadı.': 'Verbindung fehlgeschlagen.',
@@ -210,6 +211,7 @@ const catalog: Catalog = {
       'Audio disconnected. Your microphone will stay muted.',
     'Mikrofon durumu doğrulanamadı. Ses bağlantısı kapatıldı.':
       'Could not verify microphone status. Audio disconnected.',
+    'Kabul edilince mikrofonun açılır.': 'Your microphone turns on once the call is accepted.',
     'Ses bağlantısı kesildi. Yeniden bağlanmak için “Mikrofonu bağla”ya dokun.':
       'Audio disconnected. Tap “Connect microphone” to reconnect.',
     'Bağlantı kurulamadı.': "Couldn't connect.",

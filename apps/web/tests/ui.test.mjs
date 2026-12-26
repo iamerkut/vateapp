@@ -286,10 +286,8 @@ try {
   assert.ok(cancels[0].body.searchId);
   await click('Konuşmaya başla');
   assert.match(d.body.textContent, /Sesine bir ses arıyoruz/);
-  await waitFor(() => d.body.textContent.includes('Mikrofon bağlantısı bekleniyor'));
-  assert.match(d.body.textContent, /Mikrofon bağlantısı bekleniyor/);
-  await click('Mikrofonu bağla');
-  await wait();
+  // The microphone connects without another tap.
+  await waitFor(() => d.body.textContent.includes('Ses simülasyonu hazır'));
   assert.match(d.body.textContent, /Ses simülasyonu hazır/);
   await click('1 dakika uzat · 1 kredi');
   assert.equal(fixture.data.credits, 24);
@@ -312,7 +310,7 @@ try {
   await click('Değerlendirmeyi kaydet');
   assert.equal(fixture.lastCall.rating, 4);
   await click('Konuşmaya başla');
-  await waitFor(() => d.body.textContent.includes('Mikrofon bağlantısı bekleniyor'));
+  await waitFor(() => !!d.querySelector('.room'));
   fixture.lastCall = {
     id: fixture.call.id,
     person: peer,

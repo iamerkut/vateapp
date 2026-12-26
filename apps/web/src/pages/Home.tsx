@@ -179,7 +179,9 @@ export function Matching() {
         <p>{filters(state.data)}</p>
       </div>
       {error && <p role="alert">{error}</p>}
-      <p className="subtle">{t('İki bağlantı hazır olunca 2 dakikan başlar.')}</p>
+      <p className="subtle">
+        {t('Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.')}
+      </p>
       <Button disabled={cancelling} variant="secondary" icon={X} onClick={() => void cancel()}>
         {t('Eşleşmeyi iptal et')}
       </Button>

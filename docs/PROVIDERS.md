@@ -4,7 +4,7 @@
 
 1. Kendi LiveKit Cloud projenin WebSocket URL’sini, API key ve secret değerlerini `.env` içine yaz.
 2. `MEDIA_DRIVER=livekit` yap. Secret anahtarını `apps/web` içine veya `VITE_*` değişkenine koyma.
-3. Yerel bilgisayarda localhost, dış cihazlarda HTTPS kullan. İki farklı hesapla eşleş; iki tarafta da mikrofonu bağla.
+3. Yerel bilgisayarda localhost, dış cihazlarda HTTPS kullan. İki farklı hesapla eşleş; iki tarafta da mikrofon iznini ver.
 4. Başlangıçta 02:00, tek kredi uzatmada 03:00 civarı ve yalnız uzatanın bakiyesinde -1 gözle.
 5. Süre bitişi, bitir, engelle, bağlantı kopması ve worker yeniden başlatma senaryolarında oda/katılımcıların kapandığını LiveKit panelinden doğrula.
 6. Bir cihazda mikrofonu kapat. Kısa ağ kesintisinden sonra otomatik bağlantıyı, ardından tam kopma sonrası “Sessiz yeniden bağlan” seçeneğini ayrı ayrı dene. İkinci cihazda, kullanıcı mikrofonu kendisi açana kadar ses duyulmamalı. Ses bağlantısı yenilenirken görüşme sayacı sıfırlanmamalı.

@@ -435,6 +435,7 @@ export default function App() {
                       ? t('Yanıt bekleniyor.')
                       : t('Arkadaşının yanıtı bekleniyor.')}
                 </p>
+                <p className="subtle">{t('Kabul edilince mikrofonun açılır.')}</p>
               </div>
             </div>
             <div className="dialog-actions">

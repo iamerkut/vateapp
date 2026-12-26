@@ -21,7 +21,7 @@ docker compose exec api node dist/cli.js seed
 - Her ikisinin parolası: `AnrufixDemo123!`
 - Başlangıç bakiyesi: 25 deneme kredisi. Seed yalnız geliştirme ortamında çalışır.
 
-**İki ayrı tarayıcı profili** kullan; aynı tarayıcıdaki iki normal sekme aynı giriş çerezini paylaşır. Bir hesap normal, diğeri gizli pencerede olabilir. İki hesapta da “Konuşmaya başla”, eşleşince “Mikrofonu bağla” düğmesine bas. Mock modunda bu düğme sadece hazır durumunu bildirir. İki taraf hazır olunca sayaç başlar.
+**İki ayrı tarayıcı profili** kullan; aynı tarayıcıdaki iki normal sekme aynı giriş çerezini paylaşır. Bir hesap normal, diğeri gizli pencerede olabilir. İki hesapta da “Konuşmaya başla” düğmesine bas. Eşleşince mikrofon kendiliğinden bağlanır; bağlanamazsa “Mikrofonu bağla” düğmesi kalır. Mock modunda bu yalnızca hazır durumunu bildirir. İki taraf hazır olunca sayaç başlar.
 
 Yeni kullanıcı kaydında e-posta doğrulama bağlantısı Mailpit’e gelir. Mailpit gerçek e-posta göndermez. Süresi dolan bağlantıyı giriş ekranından yeniden isteyebilirsin.
 

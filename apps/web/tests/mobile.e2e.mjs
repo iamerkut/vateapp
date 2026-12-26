@@ -161,8 +161,6 @@ try {
     for (const u of [ada, mert]) {
       const timer = u.page.getByRole('timer');
       await timer.waitFor({ timeout: 25000 });
-      const connect = u.page.getByRole('button', { name: 'Mikrofonu bağla' });
-      if (await connect.isVisible().catch(() => false)) await connect.click();
     }
     for (const u of [ada, mert]) {
       // A connecting call also displays 02:00. Only accept the server-started timer.

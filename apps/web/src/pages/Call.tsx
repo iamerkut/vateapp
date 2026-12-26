@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Crown,
@@ -70,6 +70,26 @@ function CallRoom({ call }: { call: CallSession }) {
     const interval = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(interval);
   }, [active]);
+  async function join() {
+    autoJoin.current = false;
+    setJoining(true);
+    try {
+      await voice.connect();
+    } finally {
+      setJoining(false);
+    }
+  }
+  // A new call opens the microphone by itself, but only on a page somebody is looking at. After a
+  // reload during a call it stays closed: the person may have muted it before.
+  const autoJoin = useRef(!active);
+  useEffect(() => {
+    const start = () => {
+      if (autoJoin.current && !document.hidden) void join();
+    };
+    start();
+    document.addEventListener('visibilitychange', start);
+    return () => document.removeEventListener('visibilitychange', start);
+  }, []);
   const person = call.person;
   const location = [person.city, t(person.country)].filter(Boolean).join(', ');
   async function end(next: boolean) {
@@ -170,14 +190,7 @@ function CallRoom({ call }: { call: CallSession }) {
               className="room-primary"
               icon={voice.muted ? MicOff : Mic}
               disabled={joining || waiting}
-              onClick={async () => {
-                setJoining(true);
-                try {
-                  await voice.connect();
-                } finally {
-                  setJoining(false);
-                }
-              }}
+              onClick={() => void join()}
             >
               {joining
                 ? t('Bağlanıyor…')

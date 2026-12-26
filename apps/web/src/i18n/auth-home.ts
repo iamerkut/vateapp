@@ -104,8 +104,8 @@ const catalog: Catalog = {
     'Gold ile sınırsız süre uzatma.': 'Unbegrenzte Verlängerungen mit Gold.',
     'Yeni bir merhaba yolda': 'Ein neues Hallo ist unterwegs',
     'Sesine bir ses arıyoruz.': 'Wir suchen eine Stimme für deine Stimme.',
-    'İki bağlantı hazır olunca 2 dakikan başlar.':
-      'Sobald beide Verbindungen bereit sind, starten deine 2 Minuten.',
+    'Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.':
+      'Beim Match geht dein Mikrofon an. Sobald ihr beide verbunden seid, starten deine 2 Minuten.',
     'Bir kullanıcı daha aramaya katıldığında eşleşirsin.':
       'Du bekommst ein Match, sobald eine weitere Person sucht.',
     'Eşleşmeyi iptal et': 'Suche abbrechen',
@@ -212,8 +212,8 @@ const catalog: Catalog = {
     'Gold ile sınırsız süre uzatma.': 'Unlimited extensions with Gold.',
     'Yeni bir merhaba yolda': 'A new hello is on its way',
     'Sesine bir ses arıyoruz.': "We're finding a voice for yours.",
-    'İki bağlantı hazır olunca 2 dakikan başlar.':
-      'Your 2 minutes start once both connections are ready.',
+    'Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.':
+      'Your microphone turns on when you match. Your 2 minutes start once you are both connected.',
     'Bir kullanıcı daha aramaya katıldığında eşleşirsin.':
       "You'll be matched as soon as another person joins the search.",
     'Eşleşmeyi iptal et': 'Cancel matching',
