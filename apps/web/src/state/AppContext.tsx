@@ -12,6 +12,7 @@ import { api, ApiError } from '../api';
 import { cancelBody } from '../matching';
 import type { AppState, PageId } from '../types';
 import { getLocale, t } from '../i18n';
+import { playSound } from '../sound';
 import { pageFromPath, pathFor, titleFor } from '../router';
 const empty: AppState = {
   data: {
@@ -128,8 +129,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         notifications.current &&
         userIdRef.current === value.userId &&
         mutual.some((h) => !matches.current.has(h.person.id))
-      )
+      ) {
+        playSound('heart');
         setToast(t('Karşılıklı beğeni! Kartın Arkadaşlar → Kalpler bölümünde.'));
+      }
       matches.current = new Set(mutual.map((h) => h.person.id));
       // A preference write broadcasts a refresh to every device. Sync the browser's
       // locale only on login/page load, never in response to another device's write.

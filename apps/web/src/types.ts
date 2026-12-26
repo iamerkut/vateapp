@@ -61,6 +61,8 @@ export interface Preferences {
   notifications: boolean;
   reduceMotion: boolean;
   goldAutoExtend: boolean;
+  /** Missing means on: accounts created before sounds existed. */
+  sounds?: boolean;
   locale?: 'tr' | 'de' | 'en';
   onboarded?: boolean;
 }

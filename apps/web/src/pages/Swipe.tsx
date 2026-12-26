@@ -15,6 +15,7 @@ import { Badge, Button, EmptyState } from '../components/ui';
 import { ReportDialog } from '../components/ReportDialog';
 import { Ghosts } from '../components/Ghosts';
 import { t } from '../i18n';
+import { playSound } from '../sound';
 import { useApp } from '../state/AppContext';
 import type { Person } from '../types';
 import './swipe.css';
@@ -146,6 +147,7 @@ export function Swipe() {
     deciding.current = true;
     start.current = null;
     setLeaving(direction);
+    playSound('whoosh');
     await new Promise((resolve) => setTimeout(resolve, FLY_MS));
     // Leaving the screen mid-animation (Back, an incoming call) must not place a call.
     if (alive.current) {

@@ -9,7 +9,7 @@ const bundle = await build({
   format: 'iife',
   define: { 'import.meta.env.PROD': 'false' },
   target: 'es2022',
-  loader: { '.css': 'empty' },
+  loader: { '.css': 'empty', '.mp3': 'dataurl' },
   plugins: [
     {
       name: 'test-socket',

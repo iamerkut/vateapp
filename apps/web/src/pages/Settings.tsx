@@ -846,6 +846,13 @@ export function Preferences() {
             {t('Görüşme tercihleri')}
           </h2>
           <Toggle
+            label={t('Uygulama sesleri')}
+            description={t('Arama zili, eşleşme ve kaydırma sesleri.')}
+            checked={p.sounds !== false}
+            disabled={saving}
+            onChange={(sounds) => dispatch({ type: 'PREFERENCES', patch: { sounds } })}
+          />
+          <Toggle
             label={t('Bildirimler')}
             description={t('Arkadaşlık istekleri ve tepkiler için bildirim göster.')}
             checked={p.notifications}

@@ -32,7 +32,7 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `PATCH /profile/avatar`          | `{swipeVisible}`; fotoğrafı Swipe kartında göster/gizle                                          |
 | `DELETE /profile/avatar`         | Profil fotoğrafını kaldır                                                                        |
 | `GET /avatars/:version`          | JPEG; yalnız sahibi, arkadaşları ve karşılıklı beğeniler                                         |
-| `PATCH /preferences`             | Tema, bildirim, hareket, Gold otomatik uzatma                                                    |
+| `PATCH /preferences`             | Tema, bildirim, hareket, sesler, Gold otomatik uzatma                                            |
 | `PATCH /matching-preferences`    | `{language,country,gender}`; Kadın/Erkek filtresi Gold gerektirir                                |
 | `POST /friends/:id/request`      | Önceden görüşülen kişiye istek                                                                   |
 | `POST /friends/:id/call`         | Arkadaşa 30 saniyelik sesli arama daveti gönder                                                  |

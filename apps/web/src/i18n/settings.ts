@@ -117,6 +117,8 @@ const catalog: Catalog = {
       'Reaktionsanimationen und visuelle Übergänge vereinfachen.',
     'Görüşme tercihleri': 'Anruf-Einstellungen',
     Bildirimler: 'Benachrichtigungen',
+    'Uygulama sesleri': 'App-Töne',
+    'Arama zili, eşleşme ve kaydırma sesleri.': 'Klingelton, Treffer- und Wischtöne.',
     'Arkadaşlık istekleri ve tepkiler için bildirim göster.':
       'Benachrichtigungen für Freundschaftsanfragen und Reaktionen anzeigen.',
     'Uygulama kapalıyken bildir': 'Benachrichtigen, wenn die App geschlossen ist',
@@ -312,6 +314,8 @@ const catalog: Catalog = {
       'Simplify reaction animations and visual transitions.',
     'Görüşme tercihleri': 'Call preferences',
     Bildirimler: 'Notifications',
+    'Uygulama sesleri': 'App sounds',
+    'Arama zili, eşleşme ve kaydırma sesleri.': 'Ringing, match and swipe sounds.',
     'Arkadaşlık istekleri ve tepkiler için bildirim göster.':
       'Show notifications for friend requests and reactions.',
     'Uygulama kapalıyken bildir': 'Notify me when the app is closed',

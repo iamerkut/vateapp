@@ -12,6 +12,7 @@ import {
 import { useApp } from '../state/AppContext';
 import { api } from '../api';
 import { endSearch, startSearch } from '../matching';
+import { playSound } from '../sound';
 import { Button } from '../components/ui';
 import { Resonance } from '../components/Resonance';
 import { t } from '../i18n';
@@ -45,7 +46,10 @@ export function Home() {
             disabled={busy}
             icon={Phone}
             className="hero-cta"
-            onClick={() => navigate('matching')}
+            onClick={() => {
+              playSound('tap');
+              navigate('matching');
+            }}
           >
             {t('Konuşmaya başla')}
           </Button>

@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useApp } from './state/AppContext';
+import { useSounds } from './hooks/useSounds';
 import { Ghosts } from './components/Ghosts';
 import { Avatar, Button, IconButton, Modal } from './components/ui';
 import { Home, Matching } from './pages/Home';
@@ -124,6 +125,7 @@ export default function App() {
     busy,
   } = useApp();
   const [menu, setMenu] = useState(false);
+  useSounds();
   const focused = ['matching', 'call', 'summary'].includes(page);
   const destination = destinationFor(page);
   const incoming = state.data.requests.filter((request) => request.direction === 'incoming').length;
