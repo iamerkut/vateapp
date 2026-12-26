@@ -100,6 +100,14 @@ try {
     assert.deepEqual(await page.evaluate(() => window.published.at(-1)), [muted, !muted]);
   };
   await connect(false);
+  // The bars between the ghosts follow whoever speaks, and stop with the room.
+  await page.evaluate(() => {
+    const r = window.rooms[0];
+    r.emit(window.events.ActiveSpeakersChanged, [r.localParticipant]);
+  });
+  await page.waitForFunction(() => window.voice.speaking.me && !window.voice.speaking.them);
+  await page.evaluate(() => window.rooms[0].emit(window.events.ActiveSpeakersChanged, [{}]));
+  await page.waitForFunction(() => !window.voice.speaking.me && window.voice.speaking.them);
   await page.evaluate(() => window.voice.toggle());
   await page.waitForFunction(() => window.voice.muted);
   await page.evaluate(() => {
@@ -117,6 +125,7 @@ try {
   );
   await page.evaluate(() => window.rooms[0].disconnect());
   await page.waitForFunction(() => !window.voice.connected && window.voice.muted);
+  assert.equal(await page.evaluate(() => window.voice.speaking.them), false);
   // Simulate output discovery failing after the microphone has been published.
   await page.evaluate(() => {
     const devices = navigator.mediaDevices;

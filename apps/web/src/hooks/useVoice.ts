@@ -22,6 +22,7 @@ function voiceError(e: unknown) {
   if (!window.isSecureContext) return t('Mikrofon için güvenli bağlantı (HTTPS) gerekir.');
   return t('Ses bağlantısı kurulamadı. İnternet bağlantını kontrol edip tekrar dene.');
 }
+const SILENT = { me: false, them: false };
 export function useVoice(callId: string) {
   const room = useRef<Room | null>(null),
     microphone = useRef<LocalAudioTrack | null>(null),
@@ -36,7 +37,8 @@ export function useVoice(callId: string) {
     [error, setError] = useState(''),
     [mock, setMock] = useState(false),
     [outputs, setOutputs] = useState<MediaDeviceInfo[]>([]),
-    [output, setOutput] = useState('default');
+    [output, setOutput] = useState('default'),
+    [speaking, setSpeaking] = useState(SILENT);
   function releaseRoom() {
     const r = room.current;
     room.current = null;
@@ -44,6 +46,7 @@ export function useVoice(callId: string) {
     microphone.current = null;
     for (const el of audio.current) el.remove();
     audio.current.clear();
+    if (live.current) setSpeaking(SILENT);
     return r;
   }
   function stopUnsafeAudio() {
@@ -111,6 +114,13 @@ export function useVoice(callId: string) {
         track.detach().forEach((el) => {
           audio.current.delete(el);
           el.remove();
+        });
+      });
+      r.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+        if (!current()) return;
+        setSpeaking({
+          me: speakers.includes(r.localParticipant),
+          them: speakers.some((p) => p !== r.localParticipant),
         });
       });
       r.on(RoomEvent.Reconnecting, () => {
@@ -255,6 +265,7 @@ export function useVoice(callId: string) {
     mock,
     outputs,
     output,
+    speaking,
     changeOutput,
   };
 }

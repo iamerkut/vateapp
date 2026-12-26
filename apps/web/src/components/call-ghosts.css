@@ -1,0 +1,94 @@
+.call-ghosts {
+  position: relative;
+  width: min(100%, calc(var(--ghosts-height, 200px) * 1.79));
+  aspect-ratio: 1434 / 800;
+  margin-inline: auto;
+}
+/* Always on a dark stage. */
+.call-ghosts .ghosts {
+  --ghost-one: #ff9079;
+  --ghost-one-eyes: #371712;
+  --ghost-two: #fff7eb;
+  --ghost-two-eyes: #301e1b;
+  --ghost-voice: #e8c06e;
+}
+.call-ghosts .ghost {
+  transition:
+    transform 0.9s var(--ease-out),
+    opacity 0.5s;
+}
+.call-ghosts .ghost[data-ready='false'] {
+  opacity: 0.75;
+}
+.call-ghosts [data-mode='apart'] {
+  --reach: 200px;
+  --lean: 18deg;
+}
+.call-ghosts [data-mode='near'] {
+  --reach: 150px;
+  --lean: 9deg;
+}
+.call-ghosts [data-mode='join'] {
+  --reach: 0px;
+  --lean: 0deg;
+}
+.call-ghosts .ghost-left {
+  transform: translateX(calc(-1 * var(--reach))) rotate(calc(-1 * var(--lean)));
+}
+.call-ghosts .ghost-right {
+  transform: translateX(var(--reach)) rotate(var(--lean));
+}
+/* Bodies lean, faces stay upright. */
+.call-ghosts .ghost-face {
+  transform-origin: 371px 487px;
+  transform: rotate(var(--lean));
+  transition: transform 0.9s var(--ease-out);
+}
+.call-ghosts .ghost-right .ghost-face {
+  transform-origin: 883px 487px;
+  transform: rotate(calc(-1 * var(--lean)));
+}
+.call-ghosts :is([data-mode='apart'], [data-mode='near']) .ghost-float {
+  animation: ghost-float 3.4s ease-in-out infinite;
+}
+.call-ghosts :is([data-mode='apart'], [data-mode='near']) .ghost-right .ghost-float {
+  animation-delay: -1.7s;
+}
+.ghost-muted circle {
+  fill: #fff7eb;
+}
+.ghost-muted svg {
+  fill: none;
+  color: #a11921;
+}
+
+/* Quiet dots until somebody speaks: coral bars are you, cream bars the other person. */
+.call-ghosts :is([data-mode='apart'], [data-mode='near']) .ghost-voice rect {
+  animation: none;
+  transform: scaleY(0.14);
+  transition: transform 0.25s ease-out;
+}
+.call-ghosts [data-mode='apart'] .ghost-voice {
+  opacity: 0.6;
+}
+.call-ghosts [data-me] .ghost-voice rect:nth-child(-n + 3),
+.call-ghosts [data-them] .ghost-voice rect:nth-child(n + 3) {
+  transform: none;
+  animation: ghost-voice 0.45s ease-in-out infinite alternate;
+}
+.call-reaction {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  font-size: 38px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 8px #240d0a);
+  animation: call-reaction 0.32s var(--ease-out);
+}
+@keyframes call-reaction {
+  from {
+    transform: translateY(26px) scale(0.5);
+    opacity: 0;
+  }
+}

@@ -17,7 +17,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { Avatar, Badge, Button, Modal } from '../components/ui';
+import { Button, Modal } from '../components/ui';
+import { CallGhosts } from '../components/CallGhosts';
+import { Ghosts } from '../components/Ghosts';
 import { ReportDialog } from '../components/ReportDialog';
 import { FriendAction, HeartButton } from '../components/Connection';
 import { formatTime } from '../config';
@@ -27,35 +29,6 @@ import { PurchaseSheet } from './Wallet';
 import { localeTag, t } from '../i18n';
 import type { CallSession } from '../types';
 import './call.css';
-
-function SoundPortrait({ person, reaction }: { person: CallSession['person']; reaction?: string }) {
-  const wave = (
-    <svg
-      className="room-wave"
-      viewBox="0 0 112 72"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-    >
-      <path d="M3 35v2m7-4v6m7-10v14m7-10v6m7-17v28m7-23v18m7-31v44m7-28v12m7-18v24m7-42v60m7-47v34m7-26v18m7-32v46m7-38v30m7-24v18m7-12v6" />
-    </svg>
-  );
-  return (
-    <div className="room-portrait flex items-center justify-center" aria-hidden="true">
-      {wave}
-      <div className="room-orbit relative">
-        <Avatar person={person} size="lg" crown={person.gold} />
-        {reaction && (
-          <span className="room-emoji" key={reaction}>
-            {reaction}
-          </span>
-        )}
-      </div>
-      {wave}
-    </div>
-  );
-}
 
 export function Call() {
   const {
@@ -129,11 +102,26 @@ function CallRoom({ call }: { call: CallSession }) {
           </span>
         </div>
         <div className="room-person">
-          <SoundPortrait person={person} reaction={active ? reaction : undefined} />
+          <CallGhosts
+            me={data.profile}
+            them={person}
+            mode={active ? 'near' : 'apart'}
+            ready={voice.connected}
+            muted={voice.muted}
+            speaking={voice.speaking}
+            simulated={active && mock}
+            reaction={active ? reaction : undefined}
+          />
           <h1 id="room-name" dir="auto">
             {person.name}
           </h1>
           <div className="room-meta flex flex-wrap items-center justify-center">
+            {person.gold && (
+              <span>
+                <Crown size={14} aria-hidden="true" />
+                Gold
+              </span>
+            )}
             {person.reviews > 0 && (
               <span>
                 <Star size={14} fill="currentColor" aria-hidden="true" />
@@ -398,9 +386,16 @@ export function Summary() {
   if (!item || !item.connected)
     return (
       <section className="panel room-recap grid justify-items-center">
-        <PhoneMissed size={36} className="subtle" aria-hidden="true" />
-        <Badge>{t('Görüşme başlamadı')}</Badge>
-        <h1>{t('Bu sefer bağlanamadınız.')}</h1>
+        <div className="room-finale night-stage">
+          <div className="room-missed">
+            <Ghosts mode="solo" />
+          </div>
+          <span className="room-outcome">
+            <PhoneMissed size={15} aria-hidden="true" />
+            {t('Görüşme başlamadı')}
+          </span>
+          <h1>{t('Bu sefer bağlanamadınız.')}</h1>
+        </div>
         <p className="lead">{t('Süre başlamadı, kredi kullanılmadı.')}</p>
         <Button className="full-width" icon={SkipForward} onClick={() => navigate('matching')}>
           {t('Yeni biriyle tanış')}
@@ -412,14 +407,14 @@ export function Summary() {
     );
   return (
     <section className="panel room-recap grid justify-items-center">
-      <div className="room-finished grid justify-items-center">
-        <SoundPortrait person={item.person} />
-        <span className="flex items-center gap-1">
+      <div className="room-finale night-stage">
+        <CallGhosts me={state.data.profile} them={item.person} mode="joined" />
+        <span className="room-outcome">
           <Check size={15} aria-hidden="true" />
           {t('Görüşme tamamlandı')}
         </span>
+        <h1>{t('Sohbet nasıldı?')}</h1>
       </div>
-      <h1>{t('Sohbet nasıldı?')}</h1>
       <p className="lead">
         {t('{name} ile {duration} konuştun.', {
           name: item.person.name,

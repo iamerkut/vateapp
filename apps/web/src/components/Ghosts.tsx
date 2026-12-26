@@ -6,16 +6,21 @@ export type GhostMode = 'join' | 'talk' | 'solo';
 const BODY =
   'M371 276C248 276 157 370 157 485C157 573 209 644 286 733C381 843 510 952 590 989C619 1002 622 978 601 942C548 853 525 810 525 747C525 645 590 614 590 510C590 386 500 276 371 276Z';
 
+export const GhostBody = () => <path d={BODY} />;
+export const GhostEyes = () => (
+  <g transform="rotate(-18 475 473)">
+    <g className="ghost-eyes">
+      <ellipse cx="432" cy="473" rx="22.5" ry="40.5" />
+      <ellipse cx="518" cy="473" rx="22.5" ry="40.5" />
+    </g>
+  </g>
+);
+
 function Ghost() {
   return (
     <>
-      <path d={BODY} />
-      <g transform="rotate(-18 475 473)">
-        <g className="ghost-eyes">
-          <ellipse cx="432" cy="473" rx="22.5" ry="40.5" />
-          <ellipse cx="518" cy="473" rx="22.5" ry="40.5" />
-        </g>
-      </g>
+      <GhostBody />
+      <GhostEyes />
     </>
   );
 }
