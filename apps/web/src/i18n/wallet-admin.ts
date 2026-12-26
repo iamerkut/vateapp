@@ -154,6 +154,7 @@ const catalog: Catalog = {
     'Açıklama yok.': 'Keine Beschreibung.',
     'Bildiren: {name}': 'Gemeldet von: {name}',
     'Görüşme: {date}': 'Anruf: {date}',
+    'Swipe kartından bildirildi; görüşme yok.': 'Von der Swipe-Karte gemeldet; kein Anruf.',
     'Hakkındaki bildirim: {count} ({people} farklı kişi)':
       'Meldungen gegen diese Person: {count} ({people} verschiedene Personen)',
     'Hesap: {status}': 'Konto: {status}',
@@ -346,6 +347,7 @@ const catalog: Catalog = {
     'Açıklama yok.': 'No description.',
     'Bildiren: {name}': 'Reported by: {name}',
     'Görüşme: {date}': 'Call: {date}',
+    'Swipe kartından bildirildi; görüşme yok.': 'Reported from the Swipe card; no call.',
     'Hakkındaki bildirim: {count} ({people} farklı kişi)':
       'Reports against them: {count} ({people} different people)',
     'Hesap: {status}': 'Account: {status}',

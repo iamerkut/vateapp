@@ -51,8 +51,8 @@ const catalog: Catalog = {
     Fiyatlar: 'Preise',
     'Yalnız 18 yaş ve üzeri için.': 'Nur für Personen ab 18 Jahren.',
     'Merhaba de': 'Sag Hallo',
-    'Dilini ve ülkeni seç, konuşmaya başla. Fotoğraf yarışı yok; önce ses var.':
-      'Wähle Sprache und Land und leg los. Kein Foto-Wettbewerb – die Stimme zählt zuerst.',
+    'Dilini ve ülkeni seç, konuşmaya başla. Önce ses var.':
+      'Wähle Sprache und Land und leg los. Die Stimme zählt zuerst.',
     '2 dakika ücretsiz konuş': '2 Minuten kostenlos sprechen',
     'İki mikrofon da bağlanınca süre başlar. Devam etmek istersen uzatırsın.':
       'Die Zeit läuft, sobald beide Mikrofone verbunden sind. Wenn du magst, verlängerst du.',
@@ -147,8 +147,8 @@ const catalog: Catalog = {
     Fiyatlar: 'Pricing',
     'Yalnız 18 yaş ve üzeri için.': 'For people aged 18 and over only.',
     'Merhaba de': 'Say hello',
-    'Dilini ve ülkeni seç, konuşmaya başla. Fotoğraf yarışı yok; önce ses var.':
-      'Choose a language and country and start talking. No photo contest; voice comes first.',
+    'Dilini ve ülkeni seç, konuşmaya başla. Önce ses var.':
+      'Choose a language and country and start talking. Voice comes first.',
     '2 dakika ücretsiz konuş': 'Talk free for 2 minutes',
     'İki mikrofon da bağlanınca süre başlar. Devam etmek istersen uzatırsın.':
       'Time starts once both microphones are connected. Extend if you want to keep going.',

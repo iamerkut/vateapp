@@ -27,6 +27,7 @@ import { Social } from './social.js';
 import { Billing } from './billing.js';
 import { Push } from './push.js';
 import { DirectCalls } from './direct-calls.js';
+import { Swipe } from './swipe.js';
 import { legalTexts } from './legal.js';
 import { Account } from './account.js';
 import { Support, SUPPORT_TOPICS } from './support.js';
@@ -39,6 +40,17 @@ import { localeOf } from './i18n.js';
 import { Avatars, AVATAR_MAX_BYTES } from './avatars.js';
 const OAUTH_COOKIE = 'anrufix_oauth';
 const uuid = z.string().uuid();
+const reportBody = z.object({
+  reason: z.enum([
+    'Rahatsız edici davranış',
+    'Uygunsuz içerik',
+    'Sahte hesap / Spam',
+    'Reşit olmayan kullanıcı',
+    'Diğer',
+  ]),
+  detail: z.string().max(500).default(''),
+  block: z.boolean(),
+});
 const email = z.string().email().max(254);
 const password = z.string().min(10).max(128);
 const name = z.string().trim().min(2).max(30);
@@ -291,6 +303,7 @@ export class AppController {
     private cache: Cache,
     private push: Push,
     private directCalls: DirectCalls,
+    private swipe: Swipe,
     private account: Account,
     private auth: AuthService,
     private support: Support,
@@ -347,6 +360,34 @@ export class AppController {
   @Delete('matching') leave(@Req() r: any, @Body() b: unknown) {
     return this.matching.leave(r.user.id, parse(searchBody, b ?? {}).searchId);
   }
+  @Post('swipe') swipeDeck(@Req() r: any) {
+    return this.swipe.deck(r.user.id);
+  }
+  @Delete('swipe') leaveSwipe(@Req() r: any) {
+    return this.swipe.leave(r.user.id);
+  }
+  @Get('swipe/photos/:version') async swipePhoto(
+    @Req() r: any,
+    @Param('version') version: string,
+    @Res() res: any,
+  ) {
+    sendAvatar(res, await this.swipe.photo(r.user.id, id(version)));
+  }
+  @Post('swipe/:id/call') async swipeCall(@Req() r: any, @Param('id') target: string) {
+    if (!(await this.cache.rate('swipe-call:' + r.user.id, 10, 60)))
+      throw new BadRequestException('Çok sık arama yapıyorsun. Biraz bekle.');
+    return this.swipe.call(r.user.id, id(target));
+  }
+  @Post('swipe/:id/report') async swipeReport(
+    @Req() r: any,
+    @Param('id') target: string,
+    @Body() b: unknown,
+  ) {
+    await limit(this.cache, 'report:' + r.user.id, 10, 3600, 'Çok fazla bildirim. Biraz bekle.');
+    const input = parse(reportBody, b);
+    await this.swipe.assertSeen(r.user.id, id(target));
+    return this.social.reportPerson(r.user.id, id(target), input);
+  }
   @Post('calls/:id/token') token(@Req() r: any, @Param('id') call: string) {
     return this.calls.token(id(call), r.user.id);
   }
@@ -393,24 +434,7 @@ export class AppController {
     @Body() b: unknown,
   ) {
     await limit(this.cache, 'report:' + r.user.id, 10, 3600, 'Çok fazla bildirim. Biraz bekle.');
-    return this.social.report(
-      r.user.id,
-      id(call),
-      parse(
-        z.object({
-          reason: z.enum([
-            'Rahatsız edici davranış',
-            'Uygunsuz içerik',
-            'Sahte hesap / Spam',
-            'Reşit olmayan kullanıcı',
-            'Diğer',
-          ]),
-          detail: z.string().max(500).default(''),
-          block: z.boolean(),
-        }),
-        b,
-      ),
-    );
+    return this.social.report(r.user.id, id(call), parse(reportBody, b));
   }
   @Post('calls/:id/safety') safety(@Req() r: any, @Param('id') call: string, @Body() b: unknown) {
     return this.social.safety(
@@ -450,6 +474,10 @@ export class AppController {
     await limit(this.cache, 'avatar:' + r.user.id, 20, 3600, 'Çok fazla deneme. Biraz bekle.');
     const image = z.string().max(Math.ceil(AVATAR_MAX_BYTES / 3) * 4);
     return this.avatars.set(r.user.id, parse(z.object({ image }), b).image);
+  }
+  @Patch('profile/avatar') avatarVisibility(@Req() r: any, @Body() b: unknown) {
+    const { swipeVisible } = parse(z.object({ swipeVisible: z.boolean() }), b);
+    return this.avatars.showInSwipe(r.user.id, swipeVisible);
   }
   @Delete('profile/avatar') removeAvatar(@Req() r: any) {
     return this.avatars.remove(r.user.id);
@@ -622,6 +650,7 @@ export class AdminController {
                 r.resolution_note,r.resolved_at,
                 t.profile->>'name' AS target_name,t.status AS target_status,
                 t.suspension_reason AS target_suspension_reason,
+                (SELECT version FROM avatars WHERE user_id=t.id) AS target_avatar,
                 rp.profile->>'name' AS reporter_name,
                 rs.profile->>'name' AS resolved_by_name,
                 c.created_at AS call_created_at,c.started_at AS call_started_at,

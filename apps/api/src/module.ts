@@ -10,6 +10,7 @@ import { Billing } from './billing.js';
 import { Social } from './social.js';
 import { Push } from './push.js';
 import { DirectCalls } from './direct-calls.js';
+import { Swipe } from './swipe.js';
 import { Retention } from './retention.js';
 import { Account } from './account.js';
 import { Support } from './support.js';
@@ -35,6 +36,7 @@ const services = [
   Billing,
   Push,
   DirectCalls,
+  Swipe,
   Social,
   Retention,
   Account,

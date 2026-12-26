@@ -89,8 +89,9 @@ export class State {
           )
         ).rows[0].n
       : 0;
-    const avatar = (await this.db.query('SELECT version FROM avatars WHERE user_id=$1', [uid]))
-      .rows[0];
+    const avatar = (
+      await this.db.query('SELECT version,swipe_visible FROM avatars WHERE user_id=$1', [uid])
+    ).rows[0];
     const friendIds = friends.rows.map((x) => x.id);
     const online = await this.cache.online(friendIds).catch(() => new Set<string>());
     const busy = new Set(peers.filter((p) => p.active_call_id).map((p) => p.id));
@@ -104,6 +105,7 @@ export class State {
         gender: u.profile.gender || 'Belirtmek istemiyorum',
         email: u.email,
         avatar: avatar?.version || null,
+        photoInSwipe: !!avatar?.swipe_visible,
       },
       preferences: u.preferences,
       matching: {
@@ -188,6 +190,7 @@ export class State {
       callInvite: invite
         ? {
             id: invite.id,
+            kind: invite.kind,
             direction: invite.to_id === uid ? 'incoming' : 'outgoing',
             person: map.get(invite.from_id === uid ? invite.to_id : invite.from_id),
             expiresAt: new Date(invite.expires_at).getTime(),

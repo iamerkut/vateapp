@@ -56,8 +56,8 @@ const catalog: Catalog = {
     'Krediler, ödeme sağlayıcısı ödemeyi onayladıktan sonra eklenir; bu genelde birkaç saniye sürer. 10 dakika içinde görünmezse “Ödeme, kredi ve Gold” konusuyla bize yaz.':
       'Credits werden gutgeschrieben, sobald der Zahlungsanbieter die Zahlung bestätigt – meist nach wenigen Sekunden. Wenn sie nach 10 Minuten nicht da sind, schreib uns zum Thema „Zahlung, Credits und Gold“.',
     'Rahatsız edici biriyle karşılaştım.': 'Ich hatte ein unangenehmes Gespräch.',
-    'Görüşme ekranındaki “Şikâyet et / Engelle” bağlantısını kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.':
-      'Nutze im Anruf den Link „Melden / Blockieren“. Mit blockierten Personen wirst du nicht mehr verbunden. Meldungen werden von einer zuständigen Person geprüft.',
+    'Swipe kartındaki veya görüşme ekranındaki “Bildir” düğmesini kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.':
+      'Nutze „Melden“ auf der Swipe-Karte oder im Anruf. Mit blockierten Personen wirst du nicht mehr verbunden. Meldungen werden von einer zuständigen Person geprüft.',
     'Görüşmelerim kaydediliyor mu?': 'Werden meine Anrufe aufgezeichnet?',
     'Hayır. Vateapp ses kaydı yapmaz ve konuşma içeriğini saklamaz. Yalnız görüşme zamanı, süresi ve katılımcılar gibi teknik bilgiler tutulur.':
       'Nein. Vateapp nimmt keine Audiodaten auf und speichert keine Gesprächsinhalte. Gespeichert werden nur technische Daten wie Zeitpunkt, Dauer und Teilnehmende.',
@@ -141,8 +141,8 @@ const catalog: Catalog = {
     'Krediler, ödeme sağlayıcısı ödemeyi onayladıktan sonra eklenir; bu genelde birkaç saniye sürer. 10 dakika içinde görünmezse “Ödeme, kredi ve Gold” konusuyla bize yaz.':
       'Credits are added once the payment provider confirms the payment, usually within seconds. If they don’t appear within 10 minutes, write to us under “Payments, credits and Gold”.',
     'Rahatsız edici biriyle karşılaştım.': 'Someone made me uncomfortable.',
-    'Görüşme ekranındaki “Şikâyet et / Engelle” bağlantısını kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.':
-      'Use the “Report / Block” link on the call screen. You won’t be matched with people you block. Reports are reviewed by a person on our team.',
+    'Swipe kartındaki veya görüşme ekranındaki “Bildir” düğmesini kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.':
+      'Use “Report” on the Swipe card or the call screen. You won’t be matched with people you block. Reports are reviewed by a person on our team.',
     'Görüşmelerim kaydediliyor mu?': 'Are my calls recorded?',
     'Hayır. Vateapp ses kaydı yapmaz ve konuşma içeriğini saklamaz. Yalnız görüşme zamanı, süresi ve katılımcılar gibi teknik bilgiler tutulur.':
       'No. Vateapp doesn’t record audio or store what you say. Only technical details like time, duration and participants are kept.',

@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = '2026-12-25-draft.5';
+export const LEGAL_VERSION = '2026-12-25-draft.7';
 
 type LegalIdentity = {
   GOLD_TRIAL_DAYS?: number;
@@ -72,7 +72,7 @@ Bu politika Vateapp web uygulamasını, hesap işlemlerini, rastgele eşleşmeyi
 
 3. İşlediğimiz veri kategorileri
 • Hesap verileri: e-posta, parola özeti, doğrulama ve oturum kayıtları, 18+ beyanı ve kontrol zamanı (kayıtta girilen doğum tarihi yalnız yaşı hesaplamak için kullanılır, saklanmaz; 18 yaş altı denemede e-posta adresinin özeti 30 gün tutulur), koşul kabul zamanı.
-• Profil ve tercih verileri: görünen ad, ülke/şehir, dil, cinsiyet beyanı, biyografi, isteğe bağlı profil fotoğrafı, görünürlük, eşleşme ve bildirim tercihleri. Fotoğrafın yalnızca arkadaşlarına ve karşılıklı beğenide gösterilir; yetkili yöneticiler güvenlik incelemesi için görebilir ve kaldırabilir.
+• Profil ve tercih verileri: görünen ad, ülke/şehir, dil, cinsiyet beyanı, biyografi, isteğe bağlı profil fotoğrafı, görünürlük, eşleşme ve bildirim tercihleri. Fotoğrafın arkadaşlarına, karşılıklı beğenide ve kapatmadıysan sen hazırken Swipe kartında diğer kullanıcılara gösterilir; bu görünürlüğü profilinden istediğin an değiştirebilirsin. Fotoğrafın rastgele eşleşmede gösterilmez; yetkili yöneticiler güvenlik incelemesi için görebilir ve kaldırabilir. Swipe ekranını açtığında veya eşleşme ararken, tercihleri uyan ve o an hazır olan kullanıcılar kartında görünen adını, dilini, değerlendirme ortalamanı, Gold durumunu ve izin verdiysen bölgeni görür; ekrandan çıkınca kartın kısa süre içinde kalkar.
 • Sosyal veriler: arkadaşlıklar, istekler, engeller, doğrudan arama davetleri, tepkiler, gönderilen kalpler ve isteğe bağlı özel kart notları. Kalbin ve notun diğer kişiye yalnızca karşılıklı beğenide gösterilir. Biyografin kendiliğinden paylaşılmaz; kopyalayıp gönderdiğin not ayrı kaydedilir. Notlara hassas bilgi ekleme.
 • Görüşme metadatası: katılımcılar, başlangıç/bitiş zamanı, süre, uzatma ve teknik durum. Vateapp uygulama katmanı ses kaydı yapmaz ve konuşma içeriğini saklamaz. Gerçek medya sağlayıcısının geçici teknik işlemleri kendi sözleşmesine tabidir.
 • Finansal veriler: kredi bakiyesi, değiştirilemez cüzdan defteri, sipariş/abonelik kimlikleri, tutar, para birimi, iade veya itiraz durumu. Tam kart bilgileri Vateapp sunucusunda tutulmaz; ödeme sağlayıcısı işler.
@@ -120,7 +120,7 @@ Sağlayıcı veya alt işleyen AB/AEA dışında veri işlerse yeterlilik karar�
 Yedeklerdeki silinen veriler tanımlı yedek döngüsü sonunda yok edilmelidir: [YEDEK SAKLAMA SÜRESİ].
 
 9. Otomatik kararlar ve eşleşme
-Eşleşme; dil, ülke, cinsiyet tercihi, engeller, hesap uygunluğu ve kuyruk durumuna göre uygun havuzdan rastgele seçim yapar. Cinsiyet filtresi yalnız aktif Gold hakkıyla uygulanır. Bu süreç GDPR m.22 anlamında hukuki veya benzer ölçüde önemli etki doğuran bir profil oluşturma amacı taşımaz. Böyle bir etki ortaya çıkarsa insan müdahalesi ve itiraz hakkı ayrıca sağlanmalıdır.
+Eşleşme; dil, ülke, cinsiyet tercihi, engeller, hesap uygunluğu ve kuyruk durumuna göre uygun havuzdan rastgele seçim yapar. Swipe ekranında aynı ölçütlere uyan ve o an hazır olan kişiler listelenir; kimi arayacağına ve gelen aramayı kabul edip etmeyeceğine kullanıcı karar verir. Reddedilen bir kişi aynı kullanıcıyı 24 saat boyunca bu ekrandan yeniden arayamaz; geçilen kartlar sunucuya kaydedilmez. Cinsiyet filtresi yalnız aktif Gold hakkıyla uygulanır. Bu süreç GDPR m.22 anlamında hukuki veya benzer ölçüde önemli etki doğuran bir profil oluşturma amacı taşımaz. Böyle bir etki ortaya çıkarsa insan müdahalesi ve itiraz hakkı ayrıca sağlanmalıdır.
 
 10. Haklarınız
 Koşulları varsa erişim (m.15), düzeltme (m.16), silme (m.17), işlemeyi kısıtlama (m.18), veri taşınabilirliği (m.20), itiraz (m.21), rızayı geleceğe etkili geri çekme ve otomatik kararlara ilişkin haklarınızı kullanabilirsiniz. Talebi ${contact} adresine gönderin. Kimliği doğrulamak için orantılı bilgi istenebilir. Kural olarak bir ay içinde yanıt verilir; karmaşık taleplerde mevzuattaki uzatma ve bilgilendirme uygulanır.
@@ -150,7 +150,7 @@ ${controller}
 Hizmet yalnız 18 yaşını doldurmuş, hukuken sözleşme yapabilen kişiler içindir. Kayıt sırasında doğru bilgi vermeli, hesabınızı paylaşmamalı ve giriş bilgilerinizi korumalısınız. Koşulları kabul etmeniz ile ${operator} arasında kullanım sözleşmesi kurulur.
 
 3. Hizmet
-Vateapp rastgele veya arkadaş davetiyle sesli görüşme, arkadaşlık, kredi ve Gold özellikleri sağlar. Rastgele eşleşme belirli bir kişiyi, sonucu veya kesintisiz erişimi garanti etmez. Görüşme sayacı iki tarafın medya yayını sunucuda doğrulandıktan sonra 120 saniye ile başlar. Bir kredi ortak görüşmeye 60 saniye ekler ve yalnız uzatan kullanıcının bakiyesinden düşer. Aktif Gold süresince uzatma ücretsiz olabilir.
+Vateapp rastgele eşleşme, Swipe ekranı veya arkadaş davetiyle sesli görüşme, arkadaşlık, kredi ve Gold özellikleri sağlar. Rastgele eşleşme belirli bir kişiyi, sonucu veya kesintisiz erişimi garanti etmez. Görüşme sayacı iki tarafın medya yayını sunucuda doğrulandıktan sonra 120 saniye ile başlar. Bir kredi ortak görüşmeye 60 saniye ekler ve yalnız uzatan kullanıcının bakiyesinden düşer. Aktif Gold süresince uzatma ücretsiz olabilir.
 
 4. Kullanıcı yükümlülükleri
 Yasalara, bu koşullara ve Topluluk ve Güvenlik Kurallarına uymalısınız. Taciz, tehdit, nefret söylemi, cinsel istismar, reşit olmayanlarla ilgili uygunsuz davranış, dolandırıcılık, spam, izinsiz kayıt/yayın, kimliğe bürünme, zararlı yazılım ve başkalarının haklarını ihlal yasaktır.

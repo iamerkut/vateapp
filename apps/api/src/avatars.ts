@@ -5,8 +5,8 @@ import { Events } from './redis.js';
 
 export const AVATAR_MAX_BYTES = 65536;
 /**
- * Matching is voice first: strangers never receive a photo. Only the owner, friends and
- * mutual hearts do. `owner` is a SQL column and `viewer` a SQL placeholder, never user input.
+ * Random matching is voice first: strangers never receive a photo there. Only the owner,
+ * friends and mutual hearts do; Swipe cards have their own opt-out rule in swipe.ts. `owner` is a SQL column and `viewer` a SQL placeholder, never user input.
  */
 export const avatarVisibleSQL = (owner: string, viewer: string) => `(${owner}=${viewer} OR (
   EXISTS(SELECT 1 FROM users o WHERE o.id=${owner} AND o.status='active')
@@ -40,9 +40,10 @@ export class Avatars {
   async set(uid: string, base64: string) {
     const version = randomUUID();
     await this.db.query(
-      `INSERT INTO avatars(user_id,version,image) VALUES($1,$2,$3)
+      `INSERT INTO avatars(user_id,version,image,swipe_visible) VALUES($1,$2,$3,true)
        ON CONFLICT(user_id) DO UPDATE
-         SET version=EXCLUDED.version,image=EXCLUDED.image,updated_at=now()`,
+         SET version=EXCLUDED.version,image=EXCLUDED.image,updated_at=now(),
+             swipe_visible=true`,
       [uid, version, decodeJpeg(base64)],
     );
     await this.events.publish([uid]);
@@ -50,6 +51,10 @@ export class Avatars {
   }
   async remove(uid: string) {
     await this.db.query('DELETE FROM avatars WHERE user_id=$1', [uid]);
+    await this.events.publish([uid]);
+  }
+  async showInSwipe(uid: string, visible: boolean) {
+    await this.db.query('UPDATE avatars SET swipe_visible=$2 WHERE user_id=$1', [uid, visible]);
     await this.events.publish([uid]);
   }
   async view(viewer: string, version: string) {

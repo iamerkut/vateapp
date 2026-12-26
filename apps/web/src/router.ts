@@ -10,6 +10,7 @@ const pages: Record<Exclude<PageId, 'home' | 'matching' | 'call' | 'summary'>, t
   install: true,
   cancel: true,
   withdraw: true,
+  swipe: true,
   friends: true,
   history: true,
   credits: true,

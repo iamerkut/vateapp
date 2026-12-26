@@ -92,6 +92,11 @@ try {
   await page.locator('.auth-submit').click();
   await page.locator('.hero-cta').waitFor();
   await check('desktop-home', true);
+  await page.locator('.hero-swipe').click();
+  await page.locator('.swipe-page :is(.empty-state, article)').first().waitFor();
+  await check('swipe-empty', true);
+  await page.goBack();
+  await page.locator('.hero-cta').waitFor();
   assert.equal(await page.getByText('Sohbet konusu').count(), 0);
   const drawer = page.locator('dialog.drawer[open]');
   const openMenu = async () => {

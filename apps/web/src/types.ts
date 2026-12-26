@@ -1,5 +1,6 @@
 export type PageId =
   | 'home'
+  | 'swipe'
   | 'matching'
   | 'call'
   | 'summary'
@@ -39,12 +40,15 @@ export interface Person {
   gold: boolean;
   color: 'coral' | 'peach' | 'sage';
   avatar?: string | null;
+  /** Card photo; set only in the Swipe deck. */
+  photo?: string | null;
   presence?: 'online' | 'busy' | 'offline';
 }
 export interface Profile {
   name: string;
   email: string;
   avatar?: string | null;
+  photoInSwipe?: boolean;
   city: string;
   country: string;
   bio: string;
@@ -123,6 +127,7 @@ export interface CallSession {
 }
 export interface CallInvite {
   id: string;
+  kind?: 'friend' | 'swipe';
   direction: 'incoming' | 'outgoing';
   person: Person;
   expiresAt: number;

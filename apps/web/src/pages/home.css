@@ -29,10 +29,31 @@
 .discovery-art .resonance {
   aspect-ratio: 2.65;
 }
-.discovery .hero-cta {
+.hero-actions {
   order: 2;
-  width: min(100%, 350px);
+  display: flex;
+  gap: 8px;
+  width: min(100%, 380px);
+}
+.discovery .hero-swipe {
   min-height: 54px;
+  padding-inline: 16px;
+  font-size: 16px;
+  color: #fff8e9;
+  background: #ffffff1f;
+  border: 1px solid #ffffff8c;
+  border-radius: var(--control-radius);
+}
+.discovery .hero-swipe:hover {
+  background: #ffffff33;
+}
+.discovery .hero-swipe:focus-visible {
+  outline-color: #fff8e9;
+}
+.discovery .hero-cta {
+  flex: 1;
+  min-height: 54px;
+  padding-inline: 14px;
   font-size: 16px;
   color: var(--rose);
   background: #fff;
@@ -157,9 +178,10 @@
     margin: 8px 0 20px;
     max-width: 47%;
   }
-  .discovery .hero-cta {
+  .hero-actions {
     width: auto;
-    min-width: min(260px, 50%);
+  }
+  .discovery .hero-cta {
     padding-inline: 28px;
   }
   .voice-cost {
@@ -168,6 +190,14 @@
   }
 }
 @media (max-width: 380px) {
+  .hero-swipe svg {
+    display: none;
+  }
+  .discovery .hero-cta,
+  .discovery .hero-swipe {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
   .voice-cost {
     font-size: 12px;
   }

@@ -3,6 +3,7 @@ import {
   Cookie,
   Download,
   FileX2,
+  GalleryHorizontalEnd,
   Undo2,
   CreditCard,
   Crown,
@@ -69,6 +70,7 @@ export const mobileNav: Destination[] = [
 const destinations: Destination[] = [
   ...mainNav,
   ...menuGroups.flatMap(({ items }) => items),
+  { id: 'swipe', label: 'Swipe', icon: GalleryHorizontalEnd },
   { id: 'admin', label: 'Yönetim paneli', icon: ShieldCheck },
 ];
 export const destinationFor = (id: PageId) => destinations.find((item) => item.id === id);

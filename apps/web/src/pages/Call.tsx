@@ -10,7 +10,6 @@ import {
   PhoneMissed,
   PhoneOff,
   Plus,
-  ShieldAlert,
   ShieldCheck,
   SkipForward,
   Star,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { Avatar, Badge, Button, Modal } from '../components/ui';
+import { ReportDialog } from '../components/ReportDialog';
 import { FriendAction, HeartButton } from '../components/Connection';
 import { formatTime } from '../config';
 import { api } from '../api';
@@ -27,146 +27,6 @@ import { PurchaseSheet } from './Wallet';
 import { localeTag, t } from '../i18n';
 import type { CallSession } from '../types';
 import './call.css';
-
-function ReportDialog({
-  open,
-  onClose,
-  callId,
-  name,
-  ended = false,
-  micLive = false,
-}: {
-  open: boolean;
-  onClose: () => void;
-  callId: string;
-  name: string;
-  ended?: boolean;
-  micLive?: boolean;
-}) {
-  const { refresh, notify, state } = useApp();
-  const blocked = ended && state.data.blocked.some((p) => p.id === state.lastCall?.person.id);
-  const [reason, setReason] = useState('');
-  const [detail, setDetail] = useState('');
-  const [block, setBlock] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState('');
-  async function report() {
-    if (!reason || sending) return;
-    setError('');
-    setSending(true);
-    try {
-      await api('/calls/' + callId + '/report', 'POST', {
-        reason,
-        detail,
-        block: block && !blocked,
-      });
-      await refresh();
-      notify(
-        block && !blocked
-          ? t('Bildirim kaydedildi; kullanıcı engellendi.')
-          : t('Bildirim kaydedildi.'),
-      );
-      setDetail('');
-      setReason('');
-      setBlock(true);
-      onClose();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSending(false);
-    }
-  }
-  return (
-    <Modal open={open} onClose={onClose} title={t('Şikâyet et / Engelle')}>
-      <form
-        className="room-report grid"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void report();
-        }}
-      >
-        <p className="subtle">{t('{name} hakkında ne bildirmek istersin?', { name })}</p>
-        {micLive && (
-          <p className="room-mic-notice flex items-center gap-2" role="status">
-            <Mic size={17} aria-hidden="true" />
-            {t('Mikrofonun açık. Karşı taraf seni duyabilir.')}
-          </p>
-        )}
-        <label className="field">
-          {t('Bildirim nedeni')}
-          <select
-            required
-            disabled={sending}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          >
-            <option value="">{t('Bir neden seç')}</option>
-            <option value="Rahatsız edici davranış">{t('Rahatsız edici davranış')}</option>
-            <option value="Uygunsuz içerik">{t('Uygunsuz içerik')}</option>
-            <option value="Sahte hesap / Spam">{t('Sahte hesap / Spam')}</option>
-            <option value="Reşit olmayan kullanıcı">{t('Reşit olmayan kullanıcı')}</option>
-            <option value="Diğer">{t('Diğer')}</option>
-          </select>
-        </label>
-        <label className="field">
-          <span className="flex justify-between gap-2">
-            <span>
-              {t('Açıklama')} <span className="subtle">{t('(isteğe bağlı)')}</span>
-            </span>
-            <span aria-hidden="true" className="subtle tabular-nums">
-              {detail.length}/500
-            </span>
-          </span>
-          <textarea
-            maxLength={500}
-            rows={3}
-            disabled={sending}
-            value={detail}
-            onChange={(e) => setDetail(e.target.value)}
-            placeholder={t('Ne olduğunu kısaca anlat.')}
-          />
-        </label>
-        {blocked ? (
-          <Badge tone="neutral">{t('Engellendi')}</Badge>
-        ) : (
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={block}
-              disabled={sending}
-              onChange={(e) => setBlock(e.target.checked)}
-            />
-            <span>
-              {ended
-                ? t('Bu kullanıcıyı engelle')
-                : t('Bu kullanıcıyı engelle ve görüşmeyi bitir.')}
-              <small>
-                {block
-                  ? t('Tekrar eşleşmezsiniz. Arkadaşsanız bağlantınız kaldırılır.')
-                  : !ended && t('Yalnızca bildirirsen görüşme devam eder.')}
-              </small>
-            </span>
-          </label>
-        )}
-        {error && (
-          <p role="alert" className="danger-text">
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          icon={block && !blocked ? ShieldAlert : Flag}
-          variant="danger"
-          className="full-width"
-          disabled={!reason || sending}
-        >
-          {sending ? t('İşleniyor…') : block && !blocked ? t('Bildir ve engelle') : t('Bildir')}
-        </Button>
-        <p className="microcopy">{t('Bildirimin moderasyon ekibinin incelemesine iletilir.')}</p>
-      </form>
-    </Modal>
-  );
-}
 
 function SoundPortrait({ person, reaction }: { person: CallSession['person']; reaction?: string }) {
   const wave = (
@@ -506,8 +366,9 @@ function CallRoom({ call }: { call: CallSession }) {
       <ReportDialog
         open={dialog === 'report'}
         onClose={() => setDialog(null)}
-        callId={call.id}
+        path={'/calls/' + call.id}
         name={person.name}
+        inCall
         micLive={!mock && voice.connected && !voice.muted}
       />
       {dialog === 'buy' && <PurchaseSheet open onClose={() => setDialog(null)} />}
@@ -628,9 +489,9 @@ export function Summary() {
       <ReportDialog
         open={reporting}
         onClose={() => setReporting(false)}
-        callId={item.id}
+        path={'/calls/' + item.id}
         name={item.person.name}
-        ended
+        blocked={state.data.blocked.some((p) => p.id === item.person.id)}
       />
       <Button
         className="full-width"

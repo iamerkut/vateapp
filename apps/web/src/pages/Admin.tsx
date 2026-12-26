@@ -25,9 +25,10 @@ type Report = {
   target_id: string;
   target_status: string;
   target_name: string;
+  target_avatar: string | null;
   reporter_name: string;
   created_at: string;
-  call_created_at: string;
+  call_created_at: string | null;
   call_duration: number;
   target_report_count: number;
   target_reporter_count: number;
@@ -328,6 +329,13 @@ export function Admin() {
               {(r) => (
                 <article className="finance-record" key={r.id}>
                   <strong>
+                    {r.target_avatar && (
+                      <img
+                        className="finance-photo"
+                        src={'/api/admin/avatars/' + r.target_avatar}
+                        alt={t('Profil fotoğrafı')}
+                      />
+                    )}
                     {r.target_name} · {t(r.reason)}{' '}
                     <Badge tone={r.status === 'open' ? 'danger' : 'neutral'}>
                       {r.status === 'open' ? tc('report', 'Açık') : t('Çözüldü')}
@@ -340,8 +348,11 @@ export function Admin() {
                   <small>
                     {t('Bildiren: {name}', { name: r.reporter_name })} · {date(r.created_at)}
                     <br />
-                    {t('Görüşme: {date}', { date: date(r.call_created_at) })} ·{' '}
-                    {duration(r.call_duration)}
+                    {r.call_created_at
+                      ? t('Görüşme: {date}', { date: date(r.call_created_at) }) +
+                        ' · ' +
+                        duration(r.call_duration)
+                      : t('Swipe kartından bildirildi; görüşme yok.')}
                     <br />
                     {t('Hakkındaki bildirim: {count} ({people} farklı kişi)', {
                       count: r.target_report_count,
@@ -391,6 +402,21 @@ export function Admin() {
                         }
                       >
                         {t('Yeniden aç')}
+                      </Button>
+                    )}
+                    {r.target_avatar && (
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          open({
+                            kind: 'avatar',
+                            id: r.target_id,
+                            title: t('{name} fotoğrafını kaldır', { name: r.target_name }),
+                          })
+                        }
+                      >
+                        {t('Fotoğrafı kaldır')}
                       </Button>
                     )}
                     {r.target_status === 'active' && r.target_id !== userId && (

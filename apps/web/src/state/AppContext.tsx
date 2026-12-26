@@ -193,8 +193,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     s.on('friend-request', () => {
       if (notifications.current) setToast(t('Yeni bir arkadaşlık isteğin var.'));
     });
-    s.on('incoming-call', () => {
-      if (notifications.current) setToast(t('Bir arkadaşın seni arıyor.'));
+    s.on('incoming-call', (p?: { kind?: string }) => {
+      if (notifications.current)
+        setToast(
+          p?.kind === 'swipe'
+            ? t('Biri seninle konuşmak istiyor.')
+            : t('Bir arkadaşın seni arıyor.'),
+        );
       void refresh();
     });
     s.on('reaction', (p: any) => {
@@ -313,6 +318,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           break;
         case 'CALL_FRIEND':
           await api('/friends/' + a.id + '/call', 'POST');
+          break;
+        case 'CALL_SWIPE':
+          await api('/swipe/' + a.id + '/call', 'POST');
           break;
         case 'ACCEPT_CALL':
           await api('/call-invites/' + a.id + '/accept', 'POST');

@@ -83,6 +83,15 @@ before(async () => {
   await pg.exec(
     await readFile(new URL('../migrations/018_contract_requests.sql', import.meta.url), 'utf8'),
   );
+  await pg.exec(
+    await readFile(new URL('../migrations/019_swipe_calls.sql', import.meta.url), 'utf8'),
+  );
+  await pg.exec(
+    await readFile(new URL('../migrations/020_swipe_photo.sql', import.meta.url), 'utf8'),
+  );
+  await pg.exec(
+    await readFile(new URL('../migrations/021_swipe_reports.sql', import.meta.url), 'utf8'),
+  );
   db = { ...wrap(pg), tx: (fn) => pg.transaction((t) => fn(wrap(t))) };
 });
 beforeEach(async () => {
@@ -124,9 +133,16 @@ function memoryRedis() {
       del: async (...keys) => keys.filter((key) => values.delete(key)).length,
       exists: async (key) => (values.has(key) ? 1 : 0),
       expire: async () => 1,
-      zadd: async (key, score, member) => values.set(key + ':' + member, score),
+      zadd: async (key, ...pairs) => {
+        for (let i = 0; i < pairs.length; i += 2) values.set(key + ':' + pairs[i + 1], pairs[i]);
+      },
       zrem: async (key, ...members) => members.forEach((m) => values.delete(key + ':' + m)),
       zremrangebyscore: async () => 0,
+      zscore: async (key, member) => values.get(key + ':' + member) ?? null,
+      zrangebyscore: async (key, min) =>
+        [...values]
+          .filter(([k, score]) => k.startsWith(key + ':') && score >= min)
+          .map(([k]) => k.slice(key.length + 1)),
       zrange: async (key) =>
         [...values.keys()]
           .filter((k) => k.startsWith(key + ':'))
@@ -1363,6 +1379,140 @@ test('every Turkish API error message has German and English translations', asyn
       if (!(m[1] in messages.de) || !(m[1] in messages.en)) missing.push(file + ': ' + m[1]);
   }
   assert.deepEqual(missing, []);
+});
+async function swipeSetup() {
+  const { Swipe } = await import('../dist/swipe.js');
+  await db.query('UPDATE users SET active_call_id=NULL');
+  const redis = memoryRedis();
+  const pushed = [];
+  const push = {
+    directCall: async (...args) => pushed.push(args),
+    missedCall: async (...args) => pushed.push(args),
+  };
+  const calls = new DirectCalls(db, redis, events, {}, { create: async () => {} }, push);
+  const swipe = new Swipe(db, redis, calls);
+  const names = async (id) => (await swipe.deck(id)).people.map((p) => p.name).sort();
+  return { redis, pushed, calls, swipe, names };
+}
+test('swipe shows only ready, free, compatible and unblocked people', async () => {
+  const { redis, swipe, names } = await swipeSetup();
+  assert.deepEqual(await names(a), []);
+  // Opening the screen is what makes Ada ready; Ece is only signed in.
+  assert.deepEqual(await names(b), ['Ada']);
+  assert.deepEqual(await names(a), ['Mert']);
+  await redis.client.zadd('match:queue', Date.now(), c);
+  assert.deepEqual(await names(a), ['Ece', 'Mert']);
+  const card = (await swipe.deck(a)).people[0];
+  assert.equal('email' in card || 'gender' in card, false);
+  await redis.client.zadd('swipe:ready', Date.now() - 60000, b);
+  assert.deepEqual(await names(a), ['Ece']);
+  await names(b);
+  await db.query('INSERT INTO blocks(user_id,target_id) VALUES($1,$2)', [b, a]);
+  assert.deepEqual(await names(a), ['Ece']);
+  await db.query('UPDATE users SET active_call_id=$1 WHERE id=$2', [call, c]);
+  assert.deepEqual(await names(a), []);
+  await db.query('UPDATE users SET active_call_id=NULL');
+  await db.query(`UPDATE users SET matching=matching||'{"country":"Almanya"}' WHERE id=$1`, [c]);
+  assert.deepEqual(await names(a), []);
+  await swipe.leave(a);
+  assert.equal(await redis.client.zscore('swipe:ready', a), null);
+});
+test('a right swipe rings a stranger, who decides whether the call starts', async () => {
+  const { calls, swipe, names, pushed } = await swipeSetup();
+  await assert.rejects(swipe.call(a, b), /artık hazır değil/);
+  await names(b);
+  await assert.rejects(calls.invite(a, b), /Yalnız arkadaş/);
+  const invite = await swipe.call(a, b);
+  assert.deepEqual(await names(c), [], 'people who are ringing are not offered to others');
+  await assert.rejects(calls.accept(a, invite.id));
+  const { callId } = await calls.accept(b, invite.id);
+  assert.equal((await row('SELECT state FROM calls WHERE id=$1', [callId])).state, 'connecting');
+  assert.deepEqual(pushed, [], 'strangers never cause a push notification');
+});
+test('a declined swipe is not offered or rung again, and a block stops acceptance', async () => {
+  const { calls, swipe, names, pushed } = await swipeSetup();
+  await names(b);
+  await names(a);
+  const first = await swipe.call(a, b);
+  await calls.decline(b, first.id);
+  assert.deepEqual(await names(a), []);
+  await assert.rejects(swipe.call(a, b), /artık hazır değil/);
+  await db.query("UPDATE call_invites SET created_at=now()-interval '25 hours'");
+  assert.deepEqual(await names(a), ['Mert']);
+  const second = await swipe.call(a, b);
+  await db.query('INSERT INTO blocks(user_id,target_id) VALUES($1,$2)', [a, b]);
+  await assert.rejects(calls.accept(b, second.id), /başlatılamıyor/);
+  await calls.decline(a, second.id);
+  assert.deepEqual(pushed, []);
+});
+test('a card photo needs the owner’s permission and readiness, and never crosses a block', async () => {
+  const { Avatars } = await import('../dist/avatars.js');
+  const { swipe, names } = await swipeSetup();
+  const avatars = new Avatars(db, events);
+  const jpeg = Buffer.concat([
+    Buffer.from([0xff, 0xd8, 0xff]),
+    Buffer.alloc(200, 1),
+    Buffer.from([0xff, 0xd9]),
+  ]);
+  // A photo stored before the feature keeps its original, narrower audience.
+  await db.query('INSERT INTO avatars(user_id,version,image) VALUES($1,$2,$3)', [
+    b,
+    randomUUID(),
+    jpeg,
+  ]);
+  await names(b);
+  const card = async () => (await swipe.deck(a)).people[0];
+  assert.equal((await card()).photo, null);
+  const { version } = await avatars.set(b, jpeg.toString('base64'));
+  assert.equal((await card()).photo, version);
+  assert.equal((await card()).avatar, null);
+  assert.deepEqual(await swipe.photo(a, version), jpeg);
+  await assert.rejects(avatars.view(a, version), /bulunamadı/);
+  await swipe.leave(b);
+  await assert.rejects(swipe.photo(a, version), /bulunamadı/);
+  await names(b);
+  await avatars.showInSwipe(b, false);
+  assert.equal((await card()).photo, null);
+  await assert.rejects(swipe.photo(a, version), /bulunamadı/);
+  await avatars.showInSwipe(b, true);
+  await db.query('INSERT INTO blocks(user_id,target_id) VALUES($1,$2)', [b, a]);
+  await assert.rejects(swipe.photo(a, version), /bulunamadı/);
+});
+test('a card can be reported without a call, but only by someone who was shown it', async () => {
+  const { redis, swipe, names } = await swipeSetup();
+  const social = new Social(db, events, { end: async () => {} }, {}, {});
+  await assert.rejects(swipe.assertSeen(a, b), /bildirilemiyor/);
+  await names(b);
+  assert.deepEqual(await names(a), ['Mert']);
+  await assert.rejects(swipe.assertSeen(a, c), /bildirilemiyor/);
+  await assert.rejects(swipe.assertSeen(c, b), /bildirilemiyor/);
+  await swipe.leave(b);
+  await swipe.assertSeen(a, b);
+  await social.reportPerson(a, b, { reason: 'Uygunsuz içerik', detail: 'foto', block: false });
+  const report = await row('SELECT * FROM reports');
+  assert.deepEqual(
+    [report.reporter_id, report.target_id, report.call_id, report.reason],
+    [a, b, null, 'Uygunsuz içerik'],
+  );
+  assert.equal((await row('SELECT COUNT(*)::int AS n FROM blocks')).n, 0);
+  await names(b);
+  const invite = await swipe.call(b, a);
+  await social.reportPerson(a, b, { reason: 'Diğer', detail: '', block: true });
+  const { status } = await row('SELECT status FROM call_invites WHERE id=$1', [invite.id]);
+  assert.equal(status, 'cancelled', 'blocking also stops a ring in progress');
+  assert.deepEqual([await names(a), await names(b)], [[], []]);
+  await redis.client.zadd('swipe:seen:' + a, Date.now() - 3700000, b);
+  await assert.rejects(swipe.assertSeen(a, b), /bildirilemiyor/);
+});
+test('random matching does not take away someone whose phone is ringing', async () => {
+  const { Matching } = await import('../dist/matching.js');
+  const { redis, calls, swipe } = await swipeSetup();
+  const matching = new Matching(db, redis, events, {}, { create: async () => {} });
+  await matching.join(b);
+  const invite = await swipe.call(a, b);
+  assert.deepEqual(await matching.join(c), { queued: true });
+  await calls.decline(b, invite.id);
+  assert.ok((await matching.tryMatch(c)).callId);
 });
 test('friends show online and busy presence', async () => {
   await db.query('INSERT INTO friendships(user_a,user_b) VALUES($1,$2)', [

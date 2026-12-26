@@ -1,6 +1,6 @@
 import { Injectable, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { Db, user } from './db.js';
+import { Db, user, type SQL } from './db.js';
 import { assertActive, Calls, memberCall } from './calls.js';
 import { Events } from './redis.js';
 import { Billing } from './billing.js';
@@ -179,15 +179,29 @@ export class Social {
     await this.events.publish([uid]);
   }
   async report(uid: string, id: string, input: any) {
-    const target = await this.db.tx(async (db) => {
+    await this.fileReport(uid, id, input, async (db) => {
       const c = await memberCall(db, id, uid, true);
-      const target = c.member_a === uid ? c.member_b : c.member_a;
+      return c.member_a === uid ? c.member_b : c.member_a;
+    });
+  }
+  /** No call exists yet; the caller must have verified that `uid` was really shown `target`. */
+  async reportPerson(uid: string, target: string, input: any) {
+    await this.fileReport(uid, null, input, async () => target);
+  }
+  private async fileReport(
+    uid: string,
+    callId: string | null,
+    input: any,
+    findTarget: (db: SQL) => Promise<string>,
+  ) {
+    const target = await this.db.tx(async (db) => {
+      const target = await findTarget(db);
       await db.query('SELECT id FROM users WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [
         [uid, target],
       ]);
       await db.query(
         'INSERT INTO reports(id,reporter_id,target_id,call_id,reason,detail) VALUES($1,$2,$3,$4,$5,$6)',
-        [randomUUID(), uid, target, id, input.reason, input.detail || ''],
+        [randomUUID(), uid, target, callId, input.reason, input.detail || ''],
       );
       if (input.block) {
         await db.query(

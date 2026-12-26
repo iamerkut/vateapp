@@ -29,12 +29,18 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `POST /calls/:id/rating`         | `{rating:1..5}`                                                                                  |
 | `PATCH /profile`                 | Ad, cinsiyet, bölge, bio, görünürlük; e-posta değişmez                                           |
 | `PUT /profile/avatar`            | `{image}`; base64 JPEG, en çok 64 KB → `{version}`                                               |
+| `PATCH /profile/avatar`          | `{swipeVisible}`; fotoğrafı Swipe kartında göster/gizle                                          |
 | `DELETE /profile/avatar`         | Profil fotoğrafını kaldır                                                                        |
 | `GET /avatars/:version`          | JPEG; yalnız sahibi, arkadaşları ve karşılıklı beğeniler                                         |
 | `PATCH /preferences`             | Tema, bildirim, hareket, Gold otomatik uzatma                                                    |
 | `PATCH /matching-preferences`    | `{language,country,gender}`; Kadın/Erkek filtresi Gold gerektirir                                |
 | `POST /friends/:id/request`      | Önceden görüşülen kişiye istek                                                                   |
 | `POST /friends/:id/call`         | Arkadaşa 30 saniyelik sesli arama daveti gönder                                                  |
+| `POST /swipe`                    | Swipe ekranını aç/yenile (10 sn’de bir): beni hazır say, hazır ve uygun kişileri döndür          |
+| `DELETE /swipe`                  | Swipe ekranından çık; artık hazır sayılmam                                                       |
+| `GET /swipe/photos/:version`     | JPEG; yalnız sahibi hazırken ve fotoğrafı Swipe’a açıkken                                        |
+| `POST /swipe/:id/call`           | Hazır bir kişiye 30 saniyelik arama daveti; reddeden 24 saat yeniden aranamaz                    |
+| `POST /swipe/:id/report`         | `{reason,detail,block}`; yalnız son 1 saatte kartını gördüğüm kişi, görüşme gerekmez             |
 | `POST /call-invites/:id/accept`  | Gelen aramayı kabul et; güvenli görüşme odasını oluştur                                          |
 | `DELETE /call-invites/:id`       | Gelen aramayı reddet veya giden aramayı iptal et                                                 |
 | `POST /requests/:id/accept`      | Gelen isteği kabul                                                                               |

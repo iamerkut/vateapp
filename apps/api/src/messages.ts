@@ -107,6 +107,10 @@ export const messages: { de: Record<string, string>; en: Record<string, string> 
       'Ändere deine eigene 2FA in den Einstellungen.',
     'Bu hesapta 2FA açık değil.': 'Für dieses Konto ist 2FA nicht aktiviert.',
     'Kendini arayamazsın.': 'Du kannst dich nicht selbst anrufen.',
+    'Bu kişi artık hazır değil. Sıradaki kişiyi dene.':
+      'Diese Person ist nicht mehr bereit. Versuch es mit der nächsten.',
+    'Bu kişi artık bildirilemiyor. Sayfayı yenileyip tekrar dene.':
+      'Diese Person kann nicht mehr gemeldet werden. Lade die Seite neu und versuch es noch einmal.',
     'Arkadaş bulunamadı.': 'Freund nicht gefunden.',
     'Şu anda arama başlatılamıyor.': 'Der Anruf kann gerade nicht gestartet werden.',
     'Yalnız arkadaşlarını arayabilirsin.': 'Du kannst nur deine Freunde anrufen.',
@@ -226,6 +230,10 @@ export const messages: { de: Record<string, string>; en: Record<string, string> 
     'Kendi 2FA ayarını Ayarlar sayfasından değiştir.': 'Change your own 2FA in Settings.',
     'Bu hesapta 2FA açık değil.': '2FA is not on for this account.',
     'Kendini arayamazsın.': "You can't call yourself.",
+    'Bu kişi artık hazır değil. Sıradaki kişiyi dene.':
+      'This person is no longer ready. Try the next one.',
+    'Bu kişi artık bildirilemiyor. Sayfayı yenileyip tekrar dene.':
+      'This person can no longer be reported. Reload the page and try again.',
     'Arkadaş bulunamadı.': 'Friend not found.',
     'Şu anda arama başlatılamıyor.': "Can't start a call right now.",
     'Yalnız arkadaşlarını arayabilirsin.': 'You can only call your friends.',

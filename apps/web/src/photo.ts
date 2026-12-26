@@ -1,6 +1,6 @@
 import { t } from './i18n';
 
-const SIZE = 384;
+const SIZE = 640;
 const MAX_BYTES = 65536;
 
 /** Center-crops and re-encodes in the browser, which also drops EXIF data such as location. */
@@ -32,7 +32,7 @@ export async function photoToJpeg(file: File): Promise<string> {
       SIZE,
       SIZE,
     );
-    for (const quality of [0.86, 0.7, 0.5, 0.3]) {
+    for (const quality of [0.86, 0.78, 0.7, 0.6, 0.5, 0.3]) {
       const data = canvas.toDataURL('image/jpeg', quality).split(',')[1] || '';
       if (data && (data.length * 3) / 4 <= MAX_BYTES) return data;
     }

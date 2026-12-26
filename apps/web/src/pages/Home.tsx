@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Crown, Phone, ShieldCheck, SlidersHorizontal, X, Timer } from 'lucide-react';
+import {
+  ChevronRight,
+  Crown,
+  GalleryHorizontalEnd,
+  Phone,
+  ShieldCheck,
+  SlidersHorizontal,
+  X,
+  Timer,
+} from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { api } from '../api';
 import { endSearch, startSearch } from '../matching';
@@ -31,14 +40,24 @@ export function Home() {
           <span>{t('bir kıvılcım.')}</span>
         </h1>
         <p className="discovery-lead">{t('Yeni biriyle sesli tanış.')}</p>
-        <Button
-          disabled={busy}
-          icon={Phone}
-          className="hero-cta"
-          onClick={() => navigate('matching')}
-        >
-          {t('Konuşmaya başla')}
-        </Button>
+        <div className="hero-actions">
+          <Button
+            disabled={busy}
+            icon={Phone}
+            className="hero-cta"
+            onClick={() => navigate('matching')}
+          >
+            {t('Konuşmaya başla')}
+          </Button>
+          <Button
+            disabled={busy}
+            icon={GalleryHorizontalEnd}
+            className="hero-swipe"
+            onClick={() => navigate('swipe')}
+          >
+            {t('Swipe')}
+          </Button>
+        </div>
         <p className="voice-cost flex items-center gap-2">
           <Timer size={15} />
           <span>

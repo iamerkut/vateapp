@@ -14,7 +14,7 @@ export class Account {
        FROM users WHERE id=$1 AND status<>'deleted'`,
     );
     if (!user) throw new NotFoundException('Hesap bulunamadı.');
-    const [photo] = await q('SELECT image,updated_at FROM avatars WHERE user_id=$1');
+    const [photo] = await q('SELECT image,updated_at,swipe_visible FROM avatars WHERE user_id=$1');
     return {
       format: 'anrufix-export-v1',
       exportedAt: new Date().toISOString(),
@@ -32,7 +32,11 @@ export class Account {
       },
       profile: user.profile,
       photo: photo
-        ? { updatedAt: photo.updated_at, jpegBase64: Buffer.from(photo.image).toString('base64') }
+        ? {
+            updatedAt: photo.updated_at,
+            visibleInSwipe: photo.swipe_visible,
+            jpegBase64: Buffer.from(photo.image).toString('base64'),
+          }
         : null,
       preferences: user.preferences,
       matchingPreferences: user.matching,

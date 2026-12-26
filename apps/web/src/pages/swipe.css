@@ -1,0 +1,182 @@
+.swipe-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+.swipe-page > h1 {
+  font-size: clamp(21px, 5.6vw, 27px);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.swipe-page > .panel {
+  width: 100%;
+}
+.swipe-deck {
+  position: relative;
+  width: 100%;
+  height: clamp(240px, 52dvh, 480px);
+}
+.swipe-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  overflow: hidden;
+  text-align: center;
+  border-radius: var(--card-radius);
+  box-shadow: var(--stage-shadow);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: transform 0.24s var(--ease-out);
+}
+.swipe-card[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+.swipe-card[data-leaving] {
+  opacity: 0;
+  transition:
+    transform 0.24s ease-in,
+    opacity 0.24s ease-in;
+}
+.swipe-card:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.swipe-next {
+  transform: translateY(10px) scale(0.955);
+  opacity: 0.6;
+  pointer-events: none;
+}
+/* The photo fills the card; the text sits on a dark fade so it stays readable. */
+.swipe-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.swipe-card:has(.swipe-photo) {
+  justify-content: flex-end;
+}
+.swipe-card:has(.swipe-photo)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #1c0f0cf2 4%, #1c0f0cb8 30%, transparent 62%);
+  pointer-events: none;
+}
+.swipe-photo ~ * {
+  z-index: 1;
+}
+.swipe-ghost {
+  width: clamp(150px, 32dvh, 270px);
+  pointer-events: none;
+}
+.swipe-card h2 {
+  max-width: 100%;
+  font-size: 27px;
+  line-height: 1.15;
+}
+.swipe-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #ffe3d3;
+}
+.swipe-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.swipe-stamp {
+  position: absolute;
+  top: 20px;
+  padding: 4px 14px;
+  font: 800 22px/1.3 var(--display);
+  border: 3px solid;
+  border-radius: 12px;
+  background: #301e1bd9;
+  pointer-events: none;
+}
+.swipe-stamp-call {
+  left: 18px;
+  rotate: -12deg;
+  color: #87dbb6;
+}
+.swipe-stamp-pass {
+  right: 18px;
+  rotate: 12deg;
+  color: #ffaba4;
+}
+.swipe-report {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: #301e1bd9;
+  border: 1px solid #ffffff40;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.swipe-report:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.swipe-report[data-hidden] {
+  visibility: hidden;
+}
+.swipe-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.swipe-actions .button {
+  min-height: 54px;
+}
+.swipe-hint {
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--muted);
+}
+.swipe-hint strong {
+  display: block;
+  color: var(--ink);
+}
+@media (max-height: 700px) {
+  .swipe-card {
+    padding: 12px;
+  }
+  .swipe-ghost {
+    width: 170px;
+  }
+  .swipe-deck {
+    height: clamp(240px, 46dvh, 330px);
+  }
+}

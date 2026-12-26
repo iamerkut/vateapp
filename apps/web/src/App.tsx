@@ -18,6 +18,7 @@ import { useApp } from './state/AppContext';
 import { Ghosts } from './components/Ghosts';
 import { Avatar, Button, IconButton, Modal } from './components/ui';
 import { Home, Matching } from './pages/Home';
+import { Swipe } from './pages/Swipe';
 import { Call, Summary } from './pages/Call';
 import { Credits, Gold } from './pages/Wallet';
 import { Friends, History, Blocked } from './pages/People';
@@ -53,6 +54,8 @@ function Content() {
       return <Admin />;
     case 'home':
       return <Home />;
+    case 'swipe':
+      return <Swipe />;
     case 'matching':
       return <Matching />;
     case 'call':
@@ -426,7 +429,9 @@ export default function App() {
                 <p className="subtle">
                   {state.callInvite.direction === 'incoming'
                     ? t('Sesli görüşme davetini kabul etmek ister misin?')
-                    : t('Arkadaşının yanıtı bekleniyor.')}
+                    : state.callInvite.kind === 'swipe'
+                      ? t('Yanıt bekleniyor.')
+                      : t('Arkadaşının yanıtı bekleniyor.')}
                 </p>
               </div>
             </div>

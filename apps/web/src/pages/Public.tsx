@@ -152,7 +152,7 @@ const steps: { ghosts: GhostMode; title: string; text: string }[] = [
   {
     ghosts: 'solo',
     title: 'Merhaba de',
-    text: 'Dilini ve ülkeni seç, konuşmaya başla. Fotoğraf yarışı yok; önce ses var.',
+    text: 'Dilini ve ülkeni seç, konuşmaya başla. Önce ses var.',
   },
   {
     ghosts: 'talk',

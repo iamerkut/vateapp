@@ -8,8 +8,14 @@ const catalog: Catalog = {
     'Fotoğrafı kaldır': 'Foto entfernen',
     'Fotoğrafın kaydedildi.': 'Dein Foto wurde gespeichert.',
     'Fotoğrafın kaldırıldı.': 'Dein Foto wurde entfernt.',
-    'Fotoğrafını yalnızca arkadaşların ve karşılıklı beğendiğin kişiler görür.':
-      'Nur deine Freunde und Personen mit gegenseitigem Like sehen dein Foto.',
+    'Swipe kartımda göster': 'Auf meiner Swipe-Karte zeigen',
+    'Yalnız sen konuşmaya hazırken görünür.': 'Nur sichtbar, wenn du bereit zum Reden bist.',
+    'Fotoğrafın Swipe kartında görünecek.': 'Dein Foto wird auf deiner Swipe-Karte gezeigt.',
+    'Fotoğrafın Swipe kartında gizlendi.': 'Dein Foto ist auf deiner Swipe-Karte ausgeblendet.',
+    'Arkadaşların ve karşılıklı beğendiğin kişiler fotoğrafını her zaman görür.':
+      'Deine Freunde und Personen mit gegenseitigem Like sehen dein Foto immer.',
+    'Eklediğin fotoğraf arkadaşlarına ve Swipe kartında görünür. Swipe’ta göstermeyi sonra kapatabilirsin.':
+      'Dein Foto sehen Freunde und andere auf deiner Swipe-Karte. Swipe kannst du später ausschalten.',
     'Bu fotoğraf açılamadı. JPG veya PNG dene.':
       'Dieses Foto konnte nicht geöffnet werden. Versuch es mit JPG oder PNG.',
     HESABIM: 'MEIN KONTO',
@@ -200,8 +206,14 @@ const catalog: Catalog = {
     'Fotoğrafı kaldır': 'Remove photo',
     'Fotoğrafın kaydedildi.': 'Your photo was saved.',
     'Fotoğrafın kaldırıldı.': 'Your photo was removed.',
-    'Fotoğrafını yalnızca arkadaşların ve karşılıklı beğendiğin kişiler görür.':
-      'Only your friends and people you mutually like can see your photo.',
+    'Swipe kartımda göster': 'Show on my Swipe card',
+    'Yalnız sen konuşmaya hazırken görünür.': 'Visible only while you are ready to talk.',
+    'Fotoğrafın Swipe kartında görünecek.': 'Your photo will appear on your Swipe card.',
+    'Fotoğrafın Swipe kartında gizlendi.': 'Your photo is hidden on your Swipe card.',
+    'Arkadaşların ve karşılıklı beğendiğin kişiler fotoğrafını her zaman görür.':
+      'Your friends and mutual likes can always see your photo.',
+    'Eklediğin fotoğraf arkadaşlarına ve Swipe kartında görünür. Swipe’ta göstermeyi sonra kapatabilirsin.':
+      'Your photo is visible to friends and on your Swipe card. You can turn off Swipe later.',
     'Bu fotoğraf açılamadı. JPG veya PNG dene.': 'This photo could not be opened. Try JPG or PNG.',
     HESABIM: 'MY ACCOUNT',
     'Seni biraz tanıyalım.': "Let's get to know you.",

@@ -103,6 +103,17 @@ export class Matching {
             ).rowCount
           )
             return null;
+          // Someone whose phone is ringing answers that call first.
+          if (
+            (
+              await db.query(
+                `SELECT 1 FROM call_invites WHERE status='pending' AND expires_at>now()
+                   AND (from_id=ANY($1::uuid[]) OR to_id=ANY($1::uuid[]))`,
+                [[uid, peer]],
+              )
+            ).rowCount
+          )
+            return null;
           const id = randomUUID();
           await db.query('INSERT INTO calls(id,member_a,member_b) VALUES($1,$2,$3)', [
             id,

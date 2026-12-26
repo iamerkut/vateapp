@@ -42,9 +42,9 @@ function jumpTo(id: string) {
 
 export function Profile() {
   const { state, dispatch, notify, navigate, busy } = useApp();
-  const [edits, setEdits] = useState<Partial<Omit<ProfileType, 'email' | 'language' | 'avatar'>>>(
-    {},
-  );
+  const [edits, setEdits] = useState<
+    Partial<Omit<ProfileType, 'email' | 'language' | 'avatar' | 'photoInSwipe'>>
+  >({});
   const form = { ...state.data.profile, ...edits };
   const name = form.name.trim();
   const bioField = useRef<HTMLTextAreaElement>(null);
@@ -290,8 +290,28 @@ function ProfilePhoto() {
           </Button>
         )}
       </div>
+      {hasPhoto && (
+        <Toggle
+          label={t('Swipe kartımda göster')}
+          description={t('Yalnız sen konuşmaya hazırken görünür.')}
+          checked={!!state.data.profile.photoInSwipe}
+          disabled={busy}
+          onChange={(swipeVisible) =>
+            void run(
+              () => api('/profile/avatar', 'PATCH', { swipeVisible }),
+              swipeVisible
+                ? t('Fotoğrafın Swipe kartında görünecek.')
+                : t('Fotoğrafın Swipe kartında gizlendi.'),
+            )
+          }
+        />
+      )}
       <small>
-        {t('Fotoğrafını yalnızca arkadaşların ve karşılıklı beğendiğin kişiler görür.')}
+        {hasPhoto
+          ? t('Arkadaşların ve karşılıklı beğendiğin kişiler fotoğrafını her zaman görür.')
+          : t(
+              'Eklediğin fotoğraf arkadaşlarına ve Swipe kartında görünür. Swipe’ta göstermeyi sonra kapatabilirsin.',
+            )}
       </small>
       {error && (
         <p className="settings-error" role="alert">

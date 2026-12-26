@@ -19,6 +19,10 @@ export const faq = [
     a: 'Konuşmaya başla dediğinde tercihlerine uyan biriyle rastgele eşleşirsin. İki tarafın mikrofonu bağlanınca 2 dakikalık ücretsiz görüşme başlar.',
   },
   {
+    q: 'Swipe nasıl çalışır?',
+    a: 'Swipe ekranında yalnız o an konuşmaya hazır kişiler çıkar. Sağa kaydırırsan aranır, sola kaydırırsan aranmaz. Görüşme, karşı taraf kabul edince başlar. Bu ekran açıkken sen de başkalarına görünürsün.',
+  },
+  {
     q: 'Kredi ne işe yarar?',
     a: '1 kredi, ortak görüşmeye tam 60 saniye ekler. Krediyi yalnız uzatmayı isteyen kişi öder; karşı tarafın bakiyesi değişmez.',
   },
@@ -37,7 +41,7 @@ export const faq = [
   },
   {
     q: 'Rahatsız edici biriyle karşılaştım.',
-    a: 'Görüşme ekranındaki “Şikâyet et / Engelle” bağlantısını kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.',
+    a: 'Swipe kartındaki veya görüşme ekranındaki “Bildir” düğmesini kullan. Engellediğin kişiyle bir daha eşleşmezsin. Bildirimler bir yetkili tarafından incelenir.',
   },
   {
     q: 'Görüşmelerim kaydediliyor mu?',

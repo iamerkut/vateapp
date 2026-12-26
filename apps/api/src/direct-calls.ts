@@ -6,11 +6,28 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { Db } from './db.js';
+import { Db, goldSQL, type SQL } from './db.js';
 import { Cache, Events } from './redis.js';
 import { Calls } from './calls.js';
 import { Media } from './media.js';
 import { Push } from './push.js';
+import { compatible } from './matching.js';
+
+/** A refusal is respected for a day; an unanswered or withdrawn ring only pauses briefly. */
+export const swipePausedSQL = (from: string, to: string) => `EXISTS(
+  SELECT 1 FROM call_invites p WHERE p.kind='swipe' AND p.from_id=${from} AND p.to_id=${to}
+    AND ((p.status='declined' AND p.created_at>now()-interval '24 hours')
+      OR (p.status IN ('expired','cancelled') AND p.created_at>now()-interval '10 minutes')))`;
+
+type InviteKind = 'friend' | 'swipe';
+const UNAVAILABLE = 'Bu kişi artık hazır değil. Sıradaki kişiyi dene.';
+const blocked = async (db: SQL, ids: string[]) =>
+  !!(
+    await db.query(
+      'SELECT 1 FROM blocks WHERE user_id=ANY($1::uuid[]) AND target_id=ANY($1::uuid[])',
+      [ids],
+    )
+  ).rowCount;
 
 @Injectable()
 export class DirectCalls {
@@ -23,12 +40,16 @@ export class DirectCalls {
     private push: Push,
   ) {}
 
-  async invite(uid: string, target: string) {
+  async invite(uid: string, target: string, kind: InviteKind = 'friend') {
     if (uid === target) throw new BadRequestException('Kendini arayamazsın.');
     const result = await this.db.tx(async (db) => {
       const ids = [uid, target].sort();
       const users = (
-        await db.query('SELECT * FROM users WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids])
+        await db.query(
+          `SELECT u.*,${goldSQL()} AS gold FROM users u
+           WHERE u.id=ANY($1::uuid[]) ORDER BY u.id FOR UPDATE OF u`,
+          [ids],
+        )
       ).rows;
       const caller = users.find((item) => item.id === uid);
       const recipient = users.find((item) => item.id === target);
@@ -43,7 +64,11 @@ export class DirectCalls {
         )
       )
         throw new ConflictException('Şu anda arama başlatılamıyor.');
-      if (
+      if (kind === 'swipe') {
+        // One message for every reason, so a block or a filter is never disclosed.
+        if (!compatible(caller, recipient) || (await blocked(db, ids)))
+          throw new ConflictException(UNAVAILABLE);
+      } else if (
         !(await db.query('SELECT 1 FROM friendships WHERE user_a=$1 AND user_b=$2', ids)).rowCount
       )
         throw new ForbiddenException('Yalnız arkadaşlarını arayabilirsin.');
@@ -69,19 +94,27 @@ export class DirectCalls {
         throw new ConflictException('Kullanıcılardan biri başka bir arama bekliyor.');
       }
 
+      if (
+        kind === 'swipe' &&
+        (await db.query(`SELECT 1 WHERE ${swipePausedSQL('$1::uuid', '$2::uuid')}`, [uid, target]))
+          .rowCount
+      )
+        throw new ConflictException(UNAVAILABLE);
       const invite = (
         await db.query(
-          `INSERT INTO call_invites(id,from_id,to_id,expires_at)
-           VALUES($1,$2,$3,now()+interval '30 seconds') RETURNING *`,
-          [randomUUID(), uid, target],
+          `INSERT INTO call_invites(id,from_id,to_id,kind,expires_at)
+           VALUES($1,$2,$3,$4,now()+interval '30 seconds') RETURNING *`,
+          [randomUUID(), uid, target, kind],
         )
       ).rows[0];
       return { invite, callerName: caller.profile.name, created: true };
     });
     await this.events.publish([uid, target]);
     if (result.created) {
-      await this.events.publish([target], 'incoming-call');
-      await this.push.directCall(target, result.callerName, result.invite.id);
+      await this.events.publish([target], 'incoming-call', { kind });
+      // A swipe rings only inside the open app; strangers never reach the lock screen.
+      if (kind === 'friend')
+        await this.push.directCall(target, result.callerName, result.invite.id);
     }
     return {
       id: result.invite.id,
@@ -113,7 +146,9 @@ export class DirectCalls {
         )
       )
         throw new ConflictException('Şu anda görüşme başlatılamıyor.');
-      if (
+      if (invite.kind === 'swipe') {
+        if (await blocked(db, ids)) throw new ConflictException('Şu anda görüşme başlatılamıyor.');
+      } else if (
         !(await db.query('SELECT 1 FROM friendships WHERE user_a=$1 AND user_b=$2', ids)).rowCount
       )
         throw new ForbiddenException('Arkadaşlık artık aktif değil.');
@@ -136,6 +171,7 @@ export class DirectCalls {
     });
 
     await this.cache.client.zrem('match:queue', ...result.users);
+    await this.cache.client.zrem('swipe:ready', ...result.users);
     try {
       await this.media.create(result.callId);
     } catch {
@@ -172,7 +208,7 @@ export class DirectCalls {
            WHERE status='pending' AND expires_at<=now()
            ORDER BY expires_at LIMIT 100
          )
-         RETURNING id,from_id,to_id`,
+         RETURNING id,from_id,to_id,kind`,
       )
     ).rows;
     const users = [...new Set(expired.flatMap((invite) => [invite.from_id, invite.to_id]))];
@@ -180,7 +216,10 @@ export class DirectCalls {
     await this.notifyMissed(expired);
   }
 
-  private async notifyMissed(invites: { id: string; from_id: string; to_id: string }[]) {
+  private async notifyMissed(
+    all: { id: string; from_id: string; to_id: string; kind: InviteKind }[],
+  ) {
+    const invites = all.filter((invite) => invite.kind === 'friend');
     if (!invites.length) return;
     const names = new Map<string, string>(
       (
