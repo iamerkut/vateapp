@@ -327,7 +327,7 @@ try {
   d.querySelector('.wallet-chip').click();
   await wait();
   await click('Seçili paketi yükle');
-  await wait();
+  await waitFor(() => !!d.querySelector('dialog[open]'));
   const purchase = d.querySelector('dialog[open]');
   const payButton = [...purchase.querySelectorAll('button')].find((b) =>
     b.textContent.includes('Deneme yüklemesini tamamla'),
@@ -336,6 +336,7 @@ try {
   purchase.querySelector('.check-row input').click();
   await wait();
   await click('Deneme yüklemesini tamamla', purchase);
+  await waitFor(() => fixture.data.credits === 84);
   assert.equal(fixture.data.credits, 84);
   assert.equal(checkoutBodies.at(-1).withdrawalConsent, true);
   await click('Arkadaşlar');
@@ -381,7 +382,7 @@ try {
     }
   }
   await menu('Çıkış yap');
-  assert.match(d.body.textContent, /Giriş yap/);
+  await waitFor(() => d.body.textContent.includes('Giriş yap'));
   // Visitors: landing with server prices, addressable public pages, Back, and the legal forms.
   await waitFor(() => !!d.querySelector('.landing-plans'));
   assert.match(d.querySelector('.landing-plans').textContent, /60 kredi/);
