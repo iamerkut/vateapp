@@ -25,9 +25,9 @@ npm run android   # mobile/out: telefona kurulan .apk, Google Play’e yüklenen
 
 İmza anahtarı depoda değildir: `~/.vateapp/vateapp.jks` ve `signing.properties`. **İkisini de güvenli bir yere yedekle.** Kaybolursa kurulu uygulamalar güncellenemez.
 
-Şifreli test sitesi için `mobile/.env.local` içine `VITE_SITE_AUTH=kullanıcı:parola` yazılır (git’e girmez). Bu derleme site parolasını taşır; yalnız test edenlere ver, mağazaya yükleme.
+Önünde ayrıca tarayıcı parolası olan bir sunucu için `mobile/.env.local` içine `VITE_SITE_AUTH=kullanıcı:parola` yazılır (git’e girmez); bu derleme parolayı taşır, mağazaya yüklenmez.
 
-Test edenler uygulamayı site parolasıyla `https://vateapp.com/app/vateapp.apk` adresinden indirir. Yeni sürümü koymak için: `scp mobile/out/vateapp-<sürüm>.apk root@<sunucu>:/var/www/vateapp/vateapp.apk`.
+Test edenler uygulamayı `https://vateapp.com/app/vateapp.apk` adresinden indirir. Yeni sürümü koymak için: `scp mobile/out/vateapp-<sürüm>.apk root@<sunucu>:/var/www/vateapp/vateapp.apk`.
 
 ## iOS derleme
 

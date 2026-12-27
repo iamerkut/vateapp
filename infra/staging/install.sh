@@ -21,14 +21,12 @@ if [[ ! -f .env ]]; then
   echo 'COMPOSE_FILE=compose.yaml:infra/staging/compose.yaml' >> .env
 fi
 
-if [[ ! -f /etc/nginx/vateapp-testers.htpasswd ]]; then
-  tester=$(openssl rand -hex 6)
+if [[ ! -f /etc/nginx/vateapp-admin.htpasswd ]]; then
   admin=$(openssl rand -hex 12)
-  echo "vate:$(openssl passwd -apr1 "$tester")" > /etc/nginx/vateapp-testers.htpasswd
   echo "yonetici:$(openssl passwd -apr1 "$admin")" > /etc/nginx/vateapp-admin.htpasswd
   chown root:www-data /etc/nginx/vateapp-*.htpasswd
   chmod 640 /etc/nginx/vateapp-*.htpasswd
-  printf 'Site: vate / %s\nTest posta kutusu (/posta/): yonetici / %s\n' "$tester" "$admin" \
+  printf 'Test posta kutusu (/posta/): yonetici / %s\n' "$admin" \
     > /root/vateapp-sifreler.txt
 fi
 chmod 644 infra/staging/realip.conf
@@ -66,4 +64,4 @@ if ! nginx -t; then
 fi
 rm -f "$previous"
 systemctl reload nginx
-echo "Ready: https://$host (passwords: /root/vateapp-sifreler.txt)"
+echo "Ready: https://$host (mailbox password: /root/vateapp-sifreler.txt)"

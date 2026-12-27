@@ -1,4 +1,4 @@
-# Password-protected test site on a server shared with other sites: the host's nginx terminates
+# Test site on a server shared with other sites: the host's nginx terminates
 # HTTPS, nothing here is reachable from outside, and memory is capped so neighbours stay fast.
 services:
   postgres:
