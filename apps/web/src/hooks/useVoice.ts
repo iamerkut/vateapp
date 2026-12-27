@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { LocalAudioTrack, Room, RemoteTrack } from 'livekit-client';
 import { api, ApiError } from '../api';
 import { t } from '../i18n';
+import { callRunning, native } from '../native';
 
 function microphoneMatches(track: LocalAudioTrack, muted: boolean) {
   const media = track.mediaStreamTrack;
@@ -12,9 +13,11 @@ function voiceError(e: unknown) {
   if (e instanceof ApiError) return e.message;
   const name = (e as Error)?.name;
   if (name === 'NotAllowedError' || name === 'SecurityError')
-    return t(
-      'Mikrofon izni verilmedi. Tarayıcının site ayarlarından mikrofona izin verip tekrar dene.',
-    );
+    return native
+      ? t('Mikrofon izni verilmedi. Telefonun ayarlarında Vateapp için mikrofonu açıp tekrar dene.')
+      : t(
+          'Mikrofon izni verilmedi. Tarayıcının site ayarlarından mikrofona izin verip tekrar dene.',
+        );
   if (name === 'NotFoundError' || name === 'OverconstrainedError')
     return t('Mikrofon bulunamadı. Bir mikrofon bağlayıp tekrar dene.');
   if (name === 'NotReadableError')
@@ -64,6 +67,11 @@ export function useVoice(callId: string) {
       void releaseRoom()?.disconnect();
     };
   }, [callId]);
+  useEffect(() => {
+    if (!connected || mock) return;
+    callRunning(true);
+    return () => callRunning(false);
+  }, [connected, mock]);
   async function connect() {
     if (joining.current || connected) return;
     joining.current = true;

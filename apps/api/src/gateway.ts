@@ -7,7 +7,7 @@ import {
 import { OnModuleDestroy } from '@nestjs/common';
 import type { Server, Socket } from 'socket.io';
 import type { Redis } from 'ioredis';
-import { AuthService, sessionCookie } from './auth.js';
+import { AuthService, fromApp, sessionToken } from './auth.js';
 import { Cache, Events } from './redis.js';
 import { Db } from './db.js';
 import { settings } from './config.js';
@@ -32,11 +32,13 @@ export class Gateway implements OnGatewayConnection, OnGatewayInit, OnModuleDest
   }
   async handleConnection(socket: Socket) {
     try {
-      if (socket.handshake.headers.origin !== settings().WEB_ORIGIN) {
+      const { headers, auth } = socket.handshake;
+      if (headers.origin !== settings().WEB_ORIGIN && !fromApp({ headers })) {
         socket.disconnect();
         return;
       }
-      const u = await this.auth.session(sessionCookie({ headers: socket.handshake.headers }));
+      const token = sessionToken({ headers }, auth?.token);
+      const u = await this.auth.session(token);
       if (!u) {
         socket.disconnect();
         return;
@@ -47,7 +49,7 @@ export class Gateway implements OnGatewayConnection, OnGatewayInit, OnModuleDest
       if (await this.cache.markOnline(uid)) void this.notifyFriends(uid).catch(() => {});
       const check = setInterval(() => {
         void this.auth
-          .session(sessionCookie({ headers: socket.handshake.headers }))
+          .session(token)
           .then((current) => {
             if (!current) socket.disconnect();
             else return this.cache.markOnline(uid);

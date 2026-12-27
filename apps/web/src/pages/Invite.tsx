@@ -3,6 +3,7 @@ import { Check, Clock3, Copy, Gift, RefreshCw, Share2 } from 'lucide-react';
 import { api, ApiError } from '../api';
 import { useApp } from '../state/AppContext';
 import { Button, PageHeading } from '../components/ui';
+import { canShare, share } from '../native';
 import { t } from '../i18n';
 
 interface Summary {
@@ -21,7 +22,6 @@ export function Invite() {
   const [attempt, setAttempt] = useState(0);
   const [sharing, setSharing] = useState(false);
   const link = useRef<HTMLInputElement>(null);
-  const canShare = typeof navigator.share === 'function';
   const rewards = summary && summary.credits > 0 && summary.monthlyCap > 0;
 
   useEffect(() => {
@@ -55,11 +55,11 @@ export function Invite() {
     }
   }
 
-  async function share() {
+  async function send() {
     if (!summary || sharing) return;
     setSharing(true);
     try {
-      await navigator.share({
+      await share({
         title: 'Vateapp',
         text: t('Vateapp’te sesle tanış. Davet bağlantım:'),
         url: summary.link,
@@ -135,7 +135,7 @@ export function Invite() {
                   {t('Kopyala')}
                 </Button>
                 {canShare && (
-                  <Button icon={Share2} disabled={sharing} onClick={share}>
+                  <Button icon={Share2} disabled={sharing} onClick={() => void send()}>
                     {t('Paylaş')}
                   </Button>
                 )}

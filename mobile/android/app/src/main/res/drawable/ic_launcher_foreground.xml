@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo of apps/web/public/icons/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1810"
+    android:viewportHeight="1810">
+  <group android:translateX="278" android:translateY="272">
+    <group>
+      <path android:fillColor="#BB302B" android:pathData="M371,276C248,276 157,370 157,485C157,573 209,644 286,733C381,843 510,952 590,989C619,1002 622,978 601,942C548,853 525,810 525,747C525,645 590,614 590,510C590,386 500,276 371,276Z" />
+      <group android:pivotX="475" android:pivotY="473" android:rotation="-18">
+        <path android:fillColor="#FFFFFF" android:pathData="M409.5,473a22.5,40.5 0,1 0,45 0a22.5,40.5 0,1 0,-45 0ZM495.5,473a22.5,40.5 0,1 0,45 0a22.5,40.5 0,1 0,-45 0Z" />
+      </group>
+    </group>
+    <group android:scaleX="-1" android:translateX="1254">
+      <path android:fillColor="#301E1B" android:pathData="M371,276C248,276 157,370 157,485C157,573 209,644 286,733C381,843 510,952 590,989C619,1002 622,978 601,942C548,853 525,810 525,747C525,645 590,614 590,510C590,386 500,276 371,276Z" />
+      <group android:pivotX="475" android:pivotY="473" android:rotation="-18">
+        <path android:fillColor="#FAF7F2" android:pathData="M409.5,473a22.5,40.5 0,1 0,45 0a22.5,40.5 0,1 0,-45 0ZM495.5,473a22.5,40.5 0,1 0,45 0a22.5,40.5 0,1 0,-45 0Z" />
+      </group>
+    </group>
+  </group>
+</vector>

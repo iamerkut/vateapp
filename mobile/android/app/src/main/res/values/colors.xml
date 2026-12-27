@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#BB302B</color>
+    <color name="colorPrimaryDark">#FAF7F2</color>
+    <color name="colorAccent">#BB302B</color>
+    <color name="ic_launcher_background">#FAF7F2</color>
+    <color name="background">#FAF7F2</color>
+    <color name="ghost_left">#BB302B</color>
+    <color name="ghost_left_eyes">#FFFFFF</color>
+    <color name="ghost_right">#301E1B</color>
+    <color name="ghost_right_eyes">#FAF7F2</color>
+</resources>

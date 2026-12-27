@@ -16,6 +16,7 @@ import { useApp } from '../state/AppContext';
 import { Button, IconButton, Modal } from '../components/ui';
 import { Resonance } from '../components/Resonance';
 import { getLocale, LOCALES, setLocale, t, type Locale } from '../i18n';
+import { native } from '../native';
 import './auth.css';
 function adultCutoff() {
   const d = new Date();
@@ -396,7 +397,7 @@ export function Auth() {
               {!busy && <ArrowRight size={19} aria-hidden="true" />}
             </Button>
           </form>
-          {config?.googleSignIn && (mode === 'login' || mode === 'register') && (
+          {config?.googleSignIn && !native && (mode === 'login' || mode === 'register') && (
             <a className="button button-secondary full-width google-button" href="/api/auth/google">
               {t('Google ile devam et')}
             </a>

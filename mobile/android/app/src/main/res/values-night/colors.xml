@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#181513</color>
+    <color name="ghost_left">#FF9079</color>
+    <color name="ghost_left_eyes">#371712</color>
+    <color name="ghost_right">#FFF7EB</color>
+    <color name="ghost_right_eyes">#371712</color>
+</resources>

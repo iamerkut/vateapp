@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { Avatar, Badge, Button, Modal, PageHeading, Toggle } from '../components/ui';
+import { native, saveFile } from '../native';
 import { disablePush, enablePush, pushStatus, type PushStatus } from '../push';
 import { LOCALES, getLocale, localeTag, setLocale, t, tc, type Locale } from '../i18n';
 import type { MatchPreferences as MatchPreferencesType, Profile as ProfileType } from '../types';
@@ -343,14 +344,9 @@ function AccountSecurity() {
     '\n\n' +
     (codes || []).join('\n');
   function downloadCodes() {
-    const url = URL.createObjectURL(new Blob([codesText()], { type: 'text/plain' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = t('vateapp-kurtarma-kodlari.txt');
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    void saveFile(t('vateapp-kurtarma-kodlari.txt'), codesText(), 'text/plain').catch((e) =>
+      setError((e as Error).message),
+    );
   }
   async function showCodes(path: string, body: unknown, message: string) {
     if (busy) return;
@@ -700,19 +696,11 @@ function ExportButton() {
     setBusy(true);
     try {
       const data = await api('/account/export');
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = t('vateapp-verilerim-{date}.json', {
+      const name = t('vateapp-verilerim-{date}.json', {
         date: new Date().toISOString().slice(0, 10),
       });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notify(t('Verilerin indirildi.'));
+      await saveFile(name, JSON.stringify(data, null, 2), 'application/json');
+      if (!native) notify(t('Verilerin indirildi.'));
     } catch (e) {
       notify((e as Error).message);
     } finally {
@@ -736,6 +724,7 @@ export function Preferences() {
       ? t('Bu cihaz Web Push bildirimlerine abone.')
       : t('Bu cihaz abone, ancak bildirimler kapalı. Bildirim almak için yukarıdaki seçeneği aç.'),
     denied: t('Tarayıcı bildirim iznini engellemiş. Site ayarlarından izin vermelisin.'),
+    app: t('Uygulama kapalıyken bildirim henüz yok. Aramaları görmek için uygulamayı açık tut.'),
     unsupported: t('Bu tarayıcı Web Push bildirimlerini desteklemiyor.'),
     'ios-install': t(
       'iPhone ve iPad’de bildirimler için Safari’de Paylaş > Ana Ekrana Ekle ile Vateapp’i ekle ve oradan aç.',

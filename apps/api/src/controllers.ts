@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
-import { AuthService, SessionGuard, AdminGuard, sessionCookie } from './auth.js';
+import { AuthService, SessionGuard, AdminGuard, fromApp, sessionToken } from './auth.js';
 import { settings } from './config.js';
 import { Db } from './db.js';
 import { Cache } from './redis.js';
@@ -81,6 +81,12 @@ function setSession(res: any, token: string) {
     path: '/',
     maxAge: 14 * 86400000,
   });
+}
+/** The app keeps the token itself; a browser only ever gets it as an httpOnly cookie. */
+function signedIn(req: any, res: any, token: string) {
+  if (fromApp(req)) return { ok: true, session: token };
+  setSession(res, token);
+  return { ok: true };
 }
 function sendAvatar(res: any, image: Buffer) {
   res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' }).send(image);
@@ -178,7 +184,11 @@ export class PublicController {
       ),
     );
   }
-  @Post('auth/login') async login(@Body() b: unknown, @Res({ passthrough: true }) res: any) {
+  @Post('auth/login') async login(
+    @Req() req: any,
+    @Body() b: unknown,
+    @Res({ passthrough: true }) res: any,
+  ) {
     const p = parse(z.object({ email, password: z.string().max(128) }), b);
     await limit(
       this.cache,
@@ -189,10 +199,13 @@ export class PublicController {
     );
     const result = await this.auth.login(p.email, p.password);
     if ('challenge' in result) return { mfaRequired: true, challenge: result.challenge };
-    setSession(res, result.token);
-    return { ok: true };
+    return signedIn(req, res, result.token);
   }
-  @Post('auth/mfa') async loginMfa(@Body() b: unknown, @Res({ passthrough: true }) res: any) {
+  @Post('auth/mfa') async loginMfa(
+    @Req() req: any,
+    @Body() b: unknown,
+    @Res({ passthrough: true }) res: any,
+  ) {
     const p = parse(
       z.object({ challenge: z.string().regex(/^[a-f0-9]{64}$/), code: secondFactor }),
       b,
@@ -204,14 +217,13 @@ export class PublicController {
       300,
       'Çok fazla hatalı kod. Yeniden giriş yap.',
     );
-    setSession(res, await this.auth.loginMfa(p.challenge, p.code));
-    return { ok: true };
+    return signedIn(req, res, await this.auth.loginMfa(p.challenge, p.code));
   }
   @Post('auth/email') confirmEmail(@Body() b: unknown) {
     return this.auth.consume(parse(z.object({ token: z.string().length(64) }), b).token, 'email');
   }
   @Post('auth/logout') async logout(@Req() req: any, @Res({ passthrough: true }) res: any) {
-    await this.auth.logout(sessionCookie(req));
+    await this.auth.logout(sessionToken(req));
     res.clearCookie('anrufix_session', { path: '/' });
     return { ok: true };
   }
@@ -269,6 +281,7 @@ export class PublicController {
     }
   }
   @Post('auth/oauth/complete') async oauthComplete(
+    @Req() req: any,
     @Body() b: unknown,
     @Res({ passthrough: true }) res: any,
   ) {
@@ -283,8 +296,7 @@ export class PublicController {
       }),
       b,
     );
-    setSession(res, (await this.auth.completeOauthSignup(p.token, p)).token);
-    return { ok: true };
+    return signedIn(req, res, (await this.auth.completeOauthSignup(p.token, p)).token);
   }
   @Post('webhooks/stripe') webhook(@Req() req: any) {
     if (!req.rawBody) throw new BadRequestException('Raw body missing.');

@@ -2,6 +2,17 @@ import type { Catalog } from './index';
 
 const catalog: Catalog = {
   de: {
+    'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.':
+      'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung.',
+    'Görüşme sürüyor': 'Gespräch läuft',
+    'Dönmek için dokun.': 'Tippe, um zurückzukehren.',
+    Görüşmeler: 'Gespräche',
+    'Uygulama kapalıyken bildirim henüz yok. Aramaları görmek için uygulamayı açık tut.':
+      'Bei geschlossener App gibt es noch keine Benachrichtigungen. Lass die App offen, um Anrufe zu sehen.',
+    'Mikrofon izni verilmedi. Telefonun ayarlarında Vateapp için mikrofonu açıp tekrar dene.':
+      'Kein Mikrofonzugriff. Erlaube Vateapp das Mikrofon in den Telefoneinstellungen und versuche es erneut.',
+    'Satın alma bu uygulamada henüz açık değil. Mevcut kredilerini kullanabilirsin.':
+      'Käufe sind in dieser App noch nicht möglich. Du kannst vorhandene Credits nutzen.',
     'Sunucu yanıtı okunamadı.': 'Die Serverantwort konnte nicht gelesen werden.',
     'İşlem tamamlanamadı.': 'Der Vorgang konnte nicht abgeschlossen werden.',
     Keşfet: 'Entdecken',
@@ -112,6 +123,17 @@ const catalog: Catalog = {
     'Tarayıcının ses iznini kontrol et.': 'Prüfe die Audioberechtigung deines Browsers.',
   },
   en: {
+    'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.':
+      'Can’t reach the server. Check your internet connection.',
+    'Görüşme sürüyor': 'Call in progress',
+    'Dönmek için dokun.': 'Tap to return.',
+    Görüşmeler: 'Calls',
+    'Uygulama kapalıyken bildirim henüz yok. Aramaları görmek için uygulamayı açık tut.':
+      'There are no notifications yet while the app is closed. Keep it open to see calls.',
+    'Mikrofon izni verilmedi. Telefonun ayarlarında Vateapp için mikrofonu açıp tekrar dene.':
+      'No microphone permission. Allow the microphone for Vateapp in your phone settings and try again.',
+    'Satın alma bu uygulamada henüz açık değil. Mevcut kredilerini kullanabilirsin.':
+      'Purchases are not available in this app yet. You can use the credits you have.',
     'Sunucu yanıtı okunamadı.': 'Could not read the server response.',
     'İşlem tamamlanamadı.': 'Something went wrong.',
     Keşfet: 'Discover',

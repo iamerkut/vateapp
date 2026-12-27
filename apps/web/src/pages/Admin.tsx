@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { api } from '../api';
+import { Photo } from '../components/Photo';
 import { useApp } from '../state/AppContext';
 import { Badge, Button, Modal, PageHeading } from '../components/ui';
 import { localeTag, t, tc } from '../i18n';
@@ -330,9 +331,9 @@ export function Admin() {
                 <article className="finance-record" key={r.id}>
                   <strong>
                     {r.target_avatar && (
-                      <img
+                      <Photo
                         className="finance-photo"
-                        src={'/api/admin/avatars/' + r.target_avatar}
+                        path={'/admin/avatars/' + r.target_avatar}
                         alt={t('Profil fotoğrafı')}
                       />
                     )}
@@ -626,9 +627,9 @@ export function Admin() {
                 <article className="finance-record" key={u.id}>
                   <strong>
                     {u.avatar && (
-                      <img
+                      <Photo
                         className="finance-photo"
-                        src={'/api/admin/avatars/' + u.avatar}
+                        path={'/admin/avatars/' + u.avatar}
                         alt={t('Profil fotoğrafı')}
                       />
                     )}

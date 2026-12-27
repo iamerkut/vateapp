@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { MicOff } from 'lucide-react';
 import type { Person } from '../types';
+import { usePhoto } from '../native';
 import { GhostBody, GhostEyes } from './Ghosts';
 import './call-ghosts.css';
 
@@ -10,7 +11,8 @@ type Face = Pick<Person, 'avatar'>;
 function Rider({ face, side }: { face: Face; side: 'left' | 'right' }) {
   const clip = useId();
   const [failed, setFailed] = useState('');
-  const photo = face.avatar && face.avatar !== failed ? face.avatar : null;
+  const avatar = face.avatar && face.avatar !== failed ? face.avatar : null;
+  const photo = usePhoto(avatar && '/avatars/' + avatar, () => setFailed(avatar!));
   const x = side === 'left' ? 371 : 883;
   const flip = side === 'right' ? 'translate(1254 0) scale(-1 1)' : undefined;
   return (
@@ -25,14 +27,14 @@ function Rider({ face, side }: { face: Face; side: 'left' | 'right' }) {
             <circle cx={x} cy="487" r="176" />
           </clipPath>
           <image
-            href={'/api/avatars/' + photo}
+            href={photo}
             x={x - 176}
             y="311"
             width="352"
             height="352"
             preserveAspectRatio="xMidYMid slice"
             clipPath={`url(#${clip})`}
-            onError={() => setFailed(photo)}
+            onError={() => setFailed(avatar!)}
           />
         </g>
       )}

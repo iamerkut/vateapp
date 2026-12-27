@@ -12,6 +12,7 @@ import { api, ApiError } from '../api';
 import { cancelBody } from '../matching';
 import type { AppState, PageId } from '../types';
 import { getLocale, t } from '../i18n';
+import { appSession, keepSession, matchSystemBars, native, server } from '../native';
 import { playSound } from '../sound';
 import { pageFromPath, pathFor, titleFor } from '../router';
 const empty: AppState = {
@@ -188,7 +189,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
   useEffect(() => {
     if (!authenticated) return;
-    const s = io({ path: '/socket.io', transports: ['websocket'], withCredentials: true });
+    const options = { path: '/socket.io', transports: ['websocket'], withCredentials: !native };
+    const s = native ? io(server, { ...options, auth: { token: appSession() } }) : io(options);
     socket.current = s;
     s.on('refresh', () => void refresh());
     s.on('signed-out', () => void refresh());
@@ -212,7 +214,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
     s.on('connect', () => void refresh());
     const poll = setInterval(() => void refresh(), 10000);
+    // The phone may have paused the app; show the current state as soon as it is back.
+    const resume = () => {
+      if (native && !document.hidden) void refresh();
+    };
+    document.addEventListener('visibilitychange', resume);
     return () => {
+      document.removeEventListener('visibilitychange', resume);
       s.disconnect();
       socket.current = null;
       clearInterval(poll);
@@ -281,6 +289,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : state.data.preferences.theme;
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
+    matchSystemBars(resolvedTheme);
     document.documentElement.dataset.motion = state.data.preferences.reduceMotion
       ? 'reduced'
       : 'normal';
@@ -385,6 +394,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (state.call) await api('/calls/' + state.call.id + '/end', 'POST');
       await api('/matching', 'DELETE', cancelBody());
       await api('/auth/logout', 'POST');
+      if (native) await keepSession(null);
       userIdRef.current = '';
       setAuthenticated(false);
       setState(empty);

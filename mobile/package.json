@@ -1,0 +1,26 @@
+{
+  "name": "@vateapp/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Vateapp Android ve iOS uygulaması (apps/web ekranları, Capacitor)",
+  "scripts": {
+    "web": "node scripts/build-web.mjs",
+    "sync": "npm run web && cap sync",
+    "icons": "node scripts/render-icons.mjs",
+    "android": "npm run web && cap sync android && node scripts/build-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/preferences": "9.0.3",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

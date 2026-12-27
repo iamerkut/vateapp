@@ -1,0 +1,39 @@
+# Builds the iOS app on a Mac and opens it in the iPhone simulator. Unsigned: installing it on a
+# real iPhone needs an Apple Developer account (docs/MOBILE-APP.md).
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - run: npm run web && npx cap sync ios
+        working-directory: mobile
+      - name: Build
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Open in the simulator
+        working-directory: mobile
+        run: node scripts/check-ios.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ios-simulator
+          path: mobile/out/ios*

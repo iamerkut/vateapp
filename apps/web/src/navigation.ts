@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { PageId } from './types';
+import { native } from './native';
 
 // Keep each destination's symbol and label identical in the shell, drawer and page header.
 type Destination = { id: PageId; label: string; icon: LucideIcon };
@@ -42,7 +43,7 @@ export const menuGroups: { title: string; items: Destination[] }[] = [
       { id: 'preferences', label: 'Uygulama tercihleri', icon: Settings2 },
       { id: 'matching-preferences', label: 'Eşleşme tercihleri', icon: Globe2 },
       { id: 'invite', label: 'Arkadaşını davet et', icon: Gift },
-      { id: 'install', label: 'Uygulamayı yükle', icon: Download },
+      ...(native ? [] : [{ id: 'install', label: 'Uygulamayı yükle', icon: Download } as const]),
     ],
   },
   {

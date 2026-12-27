@@ -13,7 +13,8 @@ process.env.PAYMENT_DRIVER = 'mock';
 process.env.REFERRAL_MONTHLY_CAP = '2';
 const { extendInTransaction, Calls } = await import('../dist/calls.js');
 const { creditOrder, Billing } = await import('../dist/billing.js');
-const { AuthService, hashPassword, checkPassword, digest } = await import('../dist/auth.js');
+const { AuthService, hashPassword, checkPassword, digest, sessionToken } =
+  await import('../dist/auth.js');
 const { Social } = await import('../dist/social.js');
 const { Push } = await import('../dist/push.js');
 const { DirectCalls } = await import('../dist/direct-calls.js');
@@ -779,6 +780,19 @@ test('CSRF origin policy rejects foreign and missing origins on mutations', () =
   assert.equal(allowedOrigin('POST', '/api/auth/login', undefined), false);
   assert.equal(allowedOrigin('POST', '/api/auth/login', 'http://localhost:8080'), true);
   assert.equal(allowedOrigin('POST', '/api/webhooks/stripe', undefined), true);
+  assert.equal(allowedOrigin('POST', '/api/auth/login', 'capacitor://localhost'), true);
+  assert.equal(allowedOrigin('POST', '/api/auth/login', 'http://localhost'), false);
+});
+test('the app signs in with its own header and the website only with its cookie', () => {
+  const token = 'a'.repeat(64);
+  const cookies = { anrufix_session: token };
+  const app = { origin: 'https://localhost' };
+  assert.equal(sessionToken({ cookies, headers: { origin: 'http://localhost:8080' } }), token);
+  assert.equal(sessionToken({ headers: { 'x-vate-session': token } }), undefined);
+  assert.equal(sessionToken({ cookies, headers: app }), undefined);
+  assert.equal(sessionToken({ headers: { ...app, 'x-vate-session': token } }), token);
+  assert.equal(sessionToken({ headers: app }, token), token);
+  assert.equal(sessionToken({ headers: app }, { $ne: '' }), undefined);
 });
 test('legal center remains visibly draft until operator identity and approval are provided', () => {
   const legal = legalTexts({

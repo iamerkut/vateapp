@@ -16,6 +16,11 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
     "livekit-client": "2.22.3",
     "lucide-react": "1.47.0",
     "react": "19.3.0",

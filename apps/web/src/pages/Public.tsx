@@ -21,6 +21,7 @@ import { useApp } from '../state/AppContext';
 import { Badge, Button, PageHeading } from '../components/ui';
 import { Ghosts, type GhostMode } from '../components/Ghosts';
 import { getLocale, LOCALES, localeTag, setLocale, t, type Locale } from '../i18n';
+import { saveFile } from '../native';
 import { isInstalled, platform, useInstallPrompt } from '../install';
 import { pathFor } from '../router';
 import type { PageId } from '../types';
@@ -515,16 +516,8 @@ export function ContractForm({ kind }: { kind: 'cancel' | 'withdraw' }) {
       ]
     : [];
   function save() {
-    const url = URL.createObjectURL(
-      new Blob([[title, '', ...summary.map(([k, v]) => k + ': ' + v)].join('\r\n')], {
-        type: 'text/plain;charset=utf-8',
-      }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'vateapp-' + kind + '.txt';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const text = [title, '', ...summary.map(([k, v]) => k + ': ' + v)].join('\r\n');
+    void saveFile('vateapp-' + kind + '.txt', text, 'text/plain;charset=utf-8').catch(() => {});
   }
   return (
     <div className="public-page">

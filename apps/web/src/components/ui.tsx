@@ -3,6 +3,7 @@ import { Crown, X, type LucideIcon } from 'lucide-react';
 import type { Person } from '../types';
 import { useApp } from '../state/AppContext';
 import { destinationFor } from '../navigation';
+import { Photo } from './Photo';
 import { Resonance } from './Resonance';
 import { Ghosts, type GhostMode } from './Ghosts';
 import { t } from '../i18n';
@@ -48,9 +49,9 @@ export function Avatar({
     <span className={'avatar avatar-' + size + ' avatar-' + person.color} aria-hidden="true">
       {person.name[0]?.toLocaleUpperCase('tr')}
       {person.avatar && failed !== person.avatar && (
-        <img
+        <Photo
           className="avatar-photo"
-          src={'/api/avatars/' + person.avatar}
+          path={'/avatars/' + person.avatar}
           alt=""
           onError={() => setFailed(person.avatar!)}
         />

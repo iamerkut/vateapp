@@ -55,7 +55,18 @@ export async function assertPassword(password: string, hash: string | null) {
   if (!hash) throw new BadRequestException(NO_PASSWORD);
   if (!(await checkPassword(password, hash))) throw new UnauthorizedException('Parola hatalı.');
 }
-export function sessionCookie(req: any) {
+/** Origins of the installed Android and iOS apps; no website can be served from them. */
+export const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+export const fromApp = (req: any) => APP_ORIGINS.includes(req.headers?.origin);
+/**
+ * The website signs in with an httpOnly cookie, the app with a header (or the socket handshake).
+ * An app origin never gets to use a cookie, so a page on a visitor's own machine gains nothing.
+ */
+export function sessionToken(req: any, handshake?: unknown) {
+  if (fromApp(req)) {
+    const token = handshake ?? req.headers['x-vate-session'];
+    return typeof token === 'string' && /^[a-f0-9]{64}$/.test(token) ? token : undefined;
+  }
   return (
     req.cookies?.anrufix_session ||
     req.headers?.cookie?.match(/(?:^|;\s*)anrufix_session=([a-f0-9]{64})/)?.[1]
@@ -461,7 +472,7 @@ export class SessionGuard implements CanActivate {
   constructor(private auth: AuthService) {}
   async canActivate(ctx: ExecutionContext) {
     const req = ctx.switchToHttp().getRequest();
-    const u = await this.auth.session(sessionCookie(req));
+    const u = await this.auth.session(sessionToken(req));
     if (!u) throw new UnauthorizedException('Giriş yapmalısın.');
     req.user = u;
     return true;

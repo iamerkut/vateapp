@@ -7,7 +7,7 @@ const bundle = await build({
   bundle: true,
   write: false,
   format: 'iife',
-  define: { 'import.meta.env.PROD': 'false' },
+  define: { 'import.meta.env': '{"PROD":false}' },
   target: 'es2022',
   loader: { '.css': 'empty', '.mp3': 'dataurl' },
   plugins: [

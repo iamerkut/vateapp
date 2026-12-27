@@ -13,6 +13,7 @@ import {
 import { api } from '../api';
 import { Badge, Button, EmptyState } from '../components/ui';
 import { ReportDialog } from '../components/ReportDialog';
+import { Photo } from '../components/Photo';
 import { Ghosts } from '../components/Ghosts';
 import { t } from '../i18n';
 import { playSound } from '../sound';
@@ -35,9 +36,9 @@ function CardContent({ person }: { person: Person }) {
   return (
     <>
       {photo ? (
-        <img
+        <Photo
           className="swipe-photo"
-          src={'/api/swipe/photos/' + photo}
+          path={'/swipe/photos/' + photo}
           alt=""
           draggable={false}
           onError={() => setFailed(photo)}

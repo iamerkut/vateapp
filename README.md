@@ -116,6 +116,8 @@ npm run test:ui
 
 Backend testleri Docker gerektirmeden PGlite üzerinde çalışır. UI testi jsdom ile etkileşim kontrolüdür; görsel tarayıcı veya gerçek mikrofon testi değildir. Ayrıntılı çalıştırılmış kontroller ve sınırlar: [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
+Android ve iOS uygulaması: [docs/MOBILE-APP.md](docs/MOBILE-APP.md).
+
 ## Kapsam sınırı
 
 Bu, web için tek API + tek worker ile başlanan bir MVP’dir. Native iOS/Android uygulaması, mağaza içi satın alma, kayıtlı ses, otomatik içerik moderasyonu, otomatik iade yönetimi ve çok bölgeli yüksek erişilebilirlik içermez. Ödeme iadesi/itirazı hesabı incelemeye alır; operasyon ekibi yönetim panelinden değerlendirir. Görüşme/ödeme kayıtlarının saklama ve silme politikası işletmeye göre tamamlanmalıdır.

@@ -15,6 +15,7 @@ import { money, type PackageId } from '../config';
 import { useApp } from '../state/AppContext';
 import { Badge, Button, Modal, PageHeading } from '../components/ui';
 import { localeTag, t } from '../i18n';
+import { native } from '../native';
 import './finance.css';
 
 export interface Product {
@@ -27,6 +28,20 @@ export interface Product {
 }
 type CreditPack = Product & { id: PackageId };
 type BillingResponse = { url?: string; complete?: boolean };
+/**
+ * App Store and Google Play only allow their own payment for credits and subscriptions. Until that
+ * exists the app sells nothing; simulated purchases stay available for testing.
+ */
+const closed = (config: { paymentDriver: string } | null) =>
+  native && !!config && config.paymentDriver !== 'mock';
+function StoreClosed() {
+  return (
+    <p className="finance-note">
+      <ShieldCheck size={18} aria-hidden="true" />
+      {t('Satın alma bu uygulamada henüz açık değil. Mevcut kredilerini kullanabilirsin.')}
+    </p>
+  );
+}
 const price = (product: Product) => money(product.amount / 100, product.currency);
 
 export function useProducts(kind?: Product['kind']) {
@@ -181,6 +196,12 @@ export function PurchaseSheet({
       setBusy(false);
     }
   }
+  if (closed(config))
+    return (
+      <Modal open={open} onClose={onClose} title={t('Kredi yükle')}>
+        <StoreClosed />
+      </Modal>
+    );
   return (
     <Modal open={open} onClose={onClose} dismissible={!busy} title={t('Kredi yükle')}>
       <div className="finance-checkout grid gap-4">
@@ -297,30 +318,36 @@ export function Credits() {
         </div>
         <Badge tone={gold ? 'gold' : 'brand'}>{gold ? t('Gold aktif') : t('1 kredi = 1 dk')}</Badge>
       </section>
-      <div className="finance-heading">
-        <h2>{t('Kredi paketleri')}</h2>
-        {config && (
-          <span className="subtle">
-            {config?.paymentDriver === 'mock' ? t('Örnek fiyatlar') : t('Tek seferlik ödeme')}
-          </span>
-        )}
-      </div>
-      <PackOptions catalog={catalog} />
-      <div className="finance-buy">
-        <p className="finance-note">
-          <ShieldCheck size={18} aria-hidden="true" />
-          {gold
-            ? t('Gold Plus aktifken uzatmalar bakiyenden düşmez.')
-            : t('Kredi, yalnızca sen uzattığında kullanılır.')}
-        </p>
-        <Button
-          disabled={!config || !catalog.selected}
-          icon={CreditCard}
-          onClick={() => setOpen(true)}
-        >
-          {t('Seçili paketi yükle')}
-        </Button>
-      </div>
+      {closed(config) ? (
+        <StoreClosed />
+      ) : (
+        <>
+          <div className="finance-heading">
+            <h2>{t('Kredi paketleri')}</h2>
+            {config && (
+              <span className="subtle">
+                {config?.paymentDriver === 'mock' ? t('Örnek fiyatlar') : t('Tek seferlik ödeme')}
+              </span>
+            )}
+          </div>
+          <PackOptions catalog={catalog} />
+          <div className="finance-buy">
+            <p className="finance-note">
+              <ShieldCheck size={18} aria-hidden="true" />
+              {gold
+                ? t('Gold Plus aktifken uzatmalar bakiyenden düşmez.')
+                : t('Kredi, yalnızca sen uzattığında kullanılır.')}
+            </p>
+            <Button
+              disabled={!config || !catalog.selected}
+              icon={CreditCard}
+              onClick={() => setOpen(true)}
+            >
+              {t('Seçili paketi yükle')}
+            </Button>
+          </div>
+        </>
+      )}
       <section className="panel finance-history">
         <h2 className="flex items-center gap-2">
           <History size={19} aria-hidden="true" />
@@ -441,8 +468,10 @@ export function Gold() {
           <Badge tone="gold">
             <Crown size={14} aria-hidden="true" /> Vateapp Gold Plus
           </Badge>
-          {gold && product && <small className="subtle">{t('Güncel liste fiyatı')}</small>}
-          {product && (
+          {gold && product && !closed(config) && (
+            <small className="subtle">{t('Güncel liste fiyatı')}</small>
+          )}
+          {product && !closed(config) && (
             <div className="finance-monthly">
               {price(product)} <span>{t('/ ay')}</span>
             </div>
@@ -465,6 +494,7 @@ export function Gold() {
           ) : (
             !gold &&
             config &&
+            !closed(config) &&
             product && (
               <p className="finance-note">
                 {trial
@@ -478,7 +508,8 @@ export function Gold() {
               </p>
             )
           )}
-          {config && (gold || product) && (
+          {closed(config) && <StoreClosed />}
+          {config && !closed(config) && (gold || product) && (
             <GoldAction key={gold ? 'portal' : trial ? 'trial' : 'paid'} />
           )}
         </div>

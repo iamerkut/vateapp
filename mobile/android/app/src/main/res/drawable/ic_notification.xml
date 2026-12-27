@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: shape only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1000"
+    android:viewportHeight="1000">
+  <group android:translateX="-127" android:translateY="-133">
+    <group>
+      <path android:fillColor="#FFFFFF" android:pathData="M371,276C248,276 157,370 157,485C157,573 209,644 286,733C381,843 510,952 590,989C619,1002 622,978 601,942C548,853 525,810 525,747C525,645 590,614 590,510C590,386 500,276 371,276Z" />
+    </group>
+    <group android:scaleX="-1" android:translateX="1254">
+      <path android:fillColor="#FFFFFF" android:pathData="M371,276C248,276 157,370 157,485C157,573 209,644 286,733C381,843 510,952 590,989C619,1002 622,978 601,942C548,853 525,810 525,747C525,645 590,614 590,510C590,386 500,276 371,276Z" />
+    </group>
+  </group>
+</vector>

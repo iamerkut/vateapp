@@ -1,7 +1,8 @@
 import { api } from './api';
 import { t } from './i18n';
+import { native } from './native';
 
-export type PushStatus = 'unsupported' | 'ios-install' | 'denied' | 'inactive' | 'active';
+export type PushStatus = 'unsupported' | 'ios-install' | 'denied' | 'inactive' | 'active' | 'app';
 
 function supported() {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -24,6 +25,7 @@ function applicationServerKey(value: string) {
 }
 
 export async function pushStatus(): Promise<PushStatus> {
+  if (native) return 'app';
   if (!supported()) return iosBrowserTab() ? 'ios-install' : 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
   const registration = await navigator.serviceWorker.getRegistration('/');

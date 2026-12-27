@@ -1,0 +1,14 @@
+{
+  "appId": "com.vateapp.app",
+  "appName": "Vateapp",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

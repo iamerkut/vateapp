@@ -1,8 +1,8 @@
 # Mağaza uygulaması kararı
 
-Durum: karar bekliyor. Şu an Vateapp yalnız PWA olarak dağıtılır (tarayıcıdan “Ana ekrana ekle”). Tanıtım sayfası ve `/install` iPhone ile Android için bu adımları gösterir. Mağaza uygulaması yayımlanınca `APP_STORE_URL` / `PLAY_STORE_URL` doldurulur; sayfa o zaman mağaza düğmesini gösterir.
+Durum: C seçeneği (Capacitor) seçildi, 27 Aralık 2026. Uygulama `mobile/` klasöründedir, bkz. [MOBILE-APP.md](MOBILE-APP.md). Mağaza ödemesi henüz yazılmadı; o gelene kadar uygulamada gerçek satın alma kapalıdır. Mağaza dışında Vateapp PWA olarak da kurulabilir (tarayıcıdan “Ana ekrana ekle”). Tanıtım sayfası ve `/install` iPhone ile Android için bu adımları gösterir. Mağaza uygulaması yayımlanınca `APP_STORE_URL` / `PLAY_STORE_URL` doldurulur; sayfa o zaman mağaza düğmesini gösterir.
 
-## Neden karar gerekiyor
+## Mağaza ödemesi neden gerekli
 
 Apple App Store (Kural 3.1.1) ve Google Play (Ödeme politikası), uygulama içinde tüketilen dijital ürünlerin satışında mağazanın kendi ödeme sistemini şart koşar. Vateapp kredileri ve Gold Plus bu kapsama girer. Mağaza uygulamasında Stripe Checkout kullanılamaz; AB’de DMA kapsamındaki alternatif ödeme programları ek sözleşme, komisyon ve ülke kısıtıyla gelir ve ayrıca incelenmelidir.
 
@@ -10,13 +10,11 @@ Apple App Store (Kural 3.1.1) ve Google Play (Ödeme politikası), uygulama içi
 
 | Seçenek                      | Ödeme                                       | Artı                                                 | Eksi                                                                         |
 | ---------------------------- | ------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| A. Yalnız PWA (şimdiki)      | Stripe                                      | Komisyon yok, tek kod tabanı, hemen yayında          | Mağazada görünmez; iOS’ta bildirim için ana ekrana ekleme şart               |
+| A. Yalnız PWA                | Stripe                                      | Komisyon yok, tek kod tabanı, hemen yayında          | Mağazada görünmez; iOS’ta bildirim için ana ekrana ekleme şart               |
 | B. Google Play (TWA) + PWA   | Google Play Billing (Android uygulamasında) | Android’de mağaza görünürlüğü, kod değişikliği az    | Play Billing entegrasyonu ve %15–30 komisyon                                 |
 | C. iOS + Android (Capacitor) | StoreKit + Play Billing, web’de Stripe      | Tam mağaza varlığı, yerel bildirim ve arka plan sesi | En büyük iş: iki mağaza hesabı, inceleme süreçleri, iki ek ödeme sağlayıcısı |
 
-Öneri: Önce A ile beta. Kullanıcı ilgisi doğrulanınca B, ardından C.
-
-## B ve C için gereken sunucu işleri
+## Mağaza ödemesi için gereken sunucu işleri
 
 Mevcut kurallar aynen geçerli kalır: yalnız doğrulanmış sunucu olayı krediyi yükler, istemci fiyatına güvenilmez, tekrar gelen olay ikinci kez işlenmez.
 

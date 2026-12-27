@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { native } from './native';
 
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
@@ -20,6 +21,7 @@ window.addEventListener('appinstalled', () => {
 
 /** True when opened from the home screen rather than in a browser tab. */
 export const isInstalled = () =>
+  native ||
   matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 

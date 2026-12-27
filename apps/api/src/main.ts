@@ -8,12 +8,14 @@ import cookieParser from 'cookie-parser';
 import { ApiModule } from './module.js';
 import { Cache } from './redis.js';
 import { settings } from './config.js';
+import { APP_ORIGINS } from './auth.js';
 import { localeOf, translate } from './i18n.js';
 export function allowedOrigin(method: string, path: string, origin: string | undefined) {
   return (
     ['GET', 'HEAD', 'OPTIONS'].includes(method) ||
     path === '/api/webhooks/stripe' ||
-    origin === settings().WEB_ORIGIN
+    origin === settings().WEB_ORIGIN ||
+    APP_ORIGINS.includes(origin!)
   );
 }
 async function main() {
@@ -25,7 +27,7 @@ async function main() {
   express.set('trust proxy', c.TRUST_PROXY);
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({ origin: c.WEB_ORIGIN, credentials: true });
+  app.enableCors({ origin: [c.WEB_ORIGIN, ...APP_ORIGINS], credentials: true, maxAge: 7200 });
   app.use((req: any, res: any, next: any) => {
     const locale = localeOf(req);
     if (locale !== 'tr') {
