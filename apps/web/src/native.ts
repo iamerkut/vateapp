@@ -51,9 +51,20 @@ export function callRunning(running: boolean) {
 }
 
 const Theme = registerPlugin<{ setBackground(options: { color: string }): Promise<void> }>('Theme');
-export function matchSystemBars(theme: 'light' | 'dark') {
+/** Whether pages reach behind the clock; older Android web views stop below it. */
+function edgeToEdge() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)';
+  document.body.append(probe);
+  const height = probe.offsetHeight;
+  probe.remove();
+  return height > 0;
+}
+/** `darkTop`: the page starts with a dark picture in either theme, so the clock must be light. */
+export function matchSystemBars(theme: 'light' | 'dark', darkTop: boolean) {
   if (!native) return;
-  const style = theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+  const style =
+    theme === 'dark' || (darkTop && edgeToEdge()) ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
   void SystemBars.setStyle({ style }).catch(() => {});
   if (Capacitor.getPlatform() === 'android')
     void Theme.setBackground({ color: theme === 'dark' ? '#181513' : '#FAF7F2' }).catch(() => {});

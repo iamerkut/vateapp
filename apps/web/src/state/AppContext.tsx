@@ -14,7 +14,7 @@ import type { AppState, PageId } from '../types';
 import { getLocale, t } from '../i18n';
 import { appSession, keepSession, matchSystemBars, native, server, showsPage } from '../native';
 import { playSound } from '../sound';
-import { pageFromPath, pathFor, titleFor } from '../router';
+import { pageFromPath, pathFor, publicPages, titleFor } from '../router';
 const empty: AppState = {
   data: {
     version: 1,
@@ -290,11 +290,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : state.data.preferences.theme;
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    matchSystemBars(resolvedTheme);
     document.documentElement.dataset.motion = state.data.preferences.reduceMotion
       ? 'reduced'
       : 'normal';
   }, [resolvedTheme, state.data.preferences.reduceMotion]);
+  const signIn = !loading && !authenticated && !publicPages.includes(page);
+  useEffect(() => matchSystemBars(resolvedTheme, signIn), [resolvedTheme, signIn]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 4500);
