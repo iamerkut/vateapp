@@ -234,15 +234,18 @@ const waitFor = async (predicate) => {
   assert.fail('Timed out waiting for UI state');
 };
 const visible = (el) => !el.closest('dialog') || el.closest('dialog').open;
-function button(text, scope = d) {
-  const el = [...scope.querySelectorAll('button')].find(
-    (e) => visible(e) && e.textContent.trim() === text,
-  );
+async function button(text, scope = d) {
+  const find = () =>
+    [...scope.querySelectorAll('button')].find((e) => visible(e) && e.textContent.trim() === text);
+  for (let attempt = 0; attempt < 20 && !find(); attempt++) await wait();
+  const el = find();
   assert.ok(el, 'Button ' + text);
   return el;
 }
 async function click(text, scope = d) {
-  button(text, scope).click();
+  const el = await button(text, scope);
+  await waitFor(() => !el.disabled);
+  el.click();
   await wait();
 }
 async function menu(label) {
@@ -302,7 +305,7 @@ try {
   w.__socketEvent('refresh', {});
   await waitFor(() => d.querySelector('main').textContent.includes('Arkadaş ekle'));
   await click('Arkadaş ekle');
-  assert.equal(button('İstek gönderildi').disabled, true);
+  assert.equal((await button('İstek gönderildi')).disabled, true);
   fixture.data.friends = [peer];
   fixture.data.requests = [];
   d.querySelector('[aria-label="4 yıldız"]').click();

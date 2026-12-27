@@ -27,6 +27,8 @@ npm run android   # mobile/out: telefona kurulan .apk, Google Play’e yüklenen
 
 Şifreli test sitesi için `mobile/.env.local` içine `VITE_SITE_AUTH=kullanıcı:parola` yazılır (git’e girmez). Bu derleme site parolasını taşır; yalnız test edenlere ver, mağazaya yükleme.
 
+Test edenler uygulamayı site parolasıyla `https://vateapp.com/app/vateapp.apk` adresinden indirir. Yeni sürümü koymak için: `scp mobile/out/vateapp-<sürüm>.apk root@<sunucu>:/var/www/vateapp/vateapp.apk`.
+
 ## iOS derleme
 
 Mac ve Xcode 26 gerekir. Depodaki `iOS` GitHub işi uygulamayı her değişiklikte Mac’te derler, iPhone simülatöründe açar, ekran görüntüsü alır ve mikrofonu dener. Bu derleme imzasızdır, telefona kurulmaz.
