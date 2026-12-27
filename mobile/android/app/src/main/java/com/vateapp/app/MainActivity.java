@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(CallServicePlugin.class);
+        registerPlugin(ThemePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // No white flash between the splash screen and the first page.

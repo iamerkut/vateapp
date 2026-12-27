@@ -8,9 +8,12 @@ on:
     paths: ['mobile/**', '.github/workflows/ios.yml']
 permissions:
   contents: read
+concurrency:
+  group: ios
+  cancel-in-progress: true
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5

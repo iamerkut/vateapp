@@ -50,10 +50,13 @@ export function callRunning(running: boolean) {
   ).catch(() => {});
 }
 
+const Theme = registerPlugin<{ setBackground(options: { color: string }): Promise<void> }>('Theme');
 export function matchSystemBars(theme: 'light' | 'dark') {
   if (!native) return;
   const style = theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
   void SystemBars.setStyle({ style }).catch(() => {});
+  if (Capacitor.getPlatform() === 'android')
+    void Theme.setBackground({ color: theme === 'dark' ? '#181513' : '#FAF7F2' }).catch(() => {});
 }
 
 // Image tags cannot send the session, so the app loads photos itself and keeps recent ones.
@@ -131,6 +134,12 @@ export async function saveFile(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+let currentPage = '';
+/** Screens without an address share one history entry, so the back button needs the real page. */
+export const showsPage = (page: string) => {
+  currentPage = page;
+};
+
 /** Restores the session and wires the phone's back button before the first screen. */
 export async function startNative() {
   if (!native) return;
@@ -138,7 +147,7 @@ export async function startNative() {
   void App.addListener('backButton', ({ canGoBack }) => {
     const dialog = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
     if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
-    else if (canGoBack && history.state?.page !== 'home') history.back();
+    else if (canGoBack && currentPage !== 'home') history.back();
     else void App.minimizeApp();
   });
 }

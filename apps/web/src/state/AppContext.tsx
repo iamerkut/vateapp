@@ -12,7 +12,7 @@ import { api, ApiError } from '../api';
 import { cancelBody } from '../matching';
 import type { AppState, PageId } from '../types';
 import { getLocale, t } from '../i18n';
-import { appSession, keepSession, matchSystemBars, native, server } from '../native';
+import { appSession, keepSession, matchSystemBars, native, server, showsPage } from '../native';
 import { playSound } from '../sound';
 import { pageFromPath, pathFor, titleFor } from '../router';
 const empty: AppState = {
@@ -266,6 +266,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Searching has no address, but Back should still cancel it instead of leaving.
     else if (location.pathname !== path || page === 'matching') history.pushState(entry, '', path);
     replaceUrl.current = false;
+    showsPage(page);
     document.title = titleFor(page);
   }, [page, loading]);
   const onBack = useRef(() => {});
