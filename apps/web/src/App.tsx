@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FlaskConical,
   ChevronRight,
@@ -113,6 +113,7 @@ export default function App() {
     page,
     navigate,
     dispatch,
+    notify,
     toast,
     resolvedTheme,
     authenticated,
@@ -137,6 +138,22 @@ export default function App() {
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
   }, [page, focused, authenticated]);
+  // A friend's call that ends without a conversation says so, unless the caller cancelled it.
+  const calling = useRef('');
+  const { callInvite, call } = state;
+  useEffect(() => {
+    if (callInvite?.direction === 'outgoing' && callInvite.kind !== 'swipe')
+      calling.current = callInvite.person.name;
+    else if (call || !authenticated) calling.current = '';
+    else if (calling.current) {
+      // An accepted call can arrive one refresh after its invitation is gone.
+      const timer = setTimeout(() => {
+        notify(t('{name} şu an yanıt vermedi.', { name: calling.current }));
+        calling.current = '';
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [callInvite, call, authenticated, notify]);
   const go = (id: PageId) => {
     setMenu(false);
     navigate(id);
@@ -443,7 +460,10 @@ export default function App() {
                 variant="danger"
                 icon={PhoneOff}
                 disabled={busy}
-                onClick={() => void dispatch({ type: 'DECLINE_CALL', id: state.callInvite!.id })}
+                onClick={() => {
+                  calling.current = '';
+                  void dispatch({ type: 'DECLINE_CALL', id: state.callInvite!.id });
+                }}
               >
                 {state.callInvite.direction === 'incoming' ? t('Reddet') : t('İptal et')}
               </Button>

@@ -61,7 +61,7 @@ Kaynak: https://docs.stripe.com/webhooks ve https://docs.stripe.com/billing/subs
 
 ## SMTP
 
-Yerelde SMTP `mailpit:1025`, kutu `localhost:8025`. Gerçekte `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` ayarla. Docker kullanırken ayrıca `DOCKER_SMTP_HOST=gercek-smtp-host` tanımla; aksi halde Compose SMTP’yi yerel Mailpit’e yönlendirir.
+Yerelde SMTP `mailpit:1025`, kutu `localhost:8025`. Gerçekte `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` ayarla. Docker kullanırken ayrıca `DOCKER_SMTP_HOST=gercek-smtp-host` tanımla; aksi halde Compose SMTP’yi yerel Mailpit’e yönlendirir. Adres `mailpit` veya `localhost` iken kayıt ekranı, e-postaların henüz gönderilmediğini söyler; gerçek adres girilince bu not kendiliğinden kalkar. Kullanıcı e-postaları kişinin seçtiği arayüz diliyle (tr/de/en) yazılır.
 
 Port 465 için TLS, diğer portlarda Nodemailer’ın STARTTLS desteği kullanılır. Sertifika doğrulamasını kapatma. Worker kuyruğu okur, en fazla 8 deneme yapar. Başarılı e-posta satırı silinir; başarısız mesajların birikmesi izlenmelidir. Gönderim sırasında çökme nedeniyle aynı e-posta tekrar gidebilir; link tek kullanımlıktır.
 

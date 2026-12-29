@@ -104,6 +104,14 @@ const catalog: Catalog = {
     'Gold ile sınırsız süre uzatma.': 'Unbegrenzte Verlängerungen mit Gold.',
     'Yeni bir merhaba yolda': 'Ein neues Hallo ist unterwegs',
     'Sesine bir ses arıyoruz.': 'Wir suchen eine Stimme für deine Stimme.',
+    'Ararken kartın Swipe’ta da görünür; oradan da arama gelebilir.':
+      'Während der Suche ist deine Karte auch in Swipe sichtbar; auch von dort kann ein Anruf kommen.',
+    'Test dönemindeyiz: e-postalar henüz gerçek adreslere gönderilmiyor. E-postayla gelen bağlantı sana ulaşmaz.':
+      'Wir sind in der Testphase: E-Mails werden noch nicht an echte Adressen gesendet. Ein Link per E-Mail erreicht dich nicht.',
+    'Hesabın oluşturuldu. Test döneminde doğrulama e-postası gönderilmediği için şimdilik giriş yapamazsın.':
+      'Dein Konto wurde erstellt. In der Testphase werden keine Bestätigungs-E-Mails gesendet, daher kannst du dich noch nicht anmelden.',
+    'Konuştuğun dil': 'Deine Sprache',
+    '{name} şu an yanıt vermedi.': '{name} hat gerade nicht geantwortet.',
     'Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.':
       'Beim Match geht dein Mikrofon an. Sobald ihr beide verbunden seid, starten deine 2 Minuten.',
     'Bir kullanıcı daha aramaya katıldığında eşleşirsin.':
@@ -212,6 +220,14 @@ const catalog: Catalog = {
     'Gold ile sınırsız süre uzatma.': 'Unlimited extensions with Gold.',
     'Yeni bir merhaba yolda': 'A new hello is on its way',
     'Sesine bir ses arıyoruz.': "We're finding a voice for yours.",
+    'Ararken kartın Swipe’ta da görünür; oradan da arama gelebilir.':
+      'While you search, your card is also visible in Swipe, and a call may come from there.',
+    'Test dönemindeyiz: e-postalar henüz gerçek adreslere gönderilmiyor. E-postayla gelen bağlantı sana ulaşmaz.':
+      'We are in a test phase: emails are not sent to real addresses yet. A link sent by email will not reach you.',
+    'Hesabın oluşturuldu. Test döneminde doğrulama e-postası gönderilmediği için şimdilik giriş yapamazsın.':
+      'Your account was created. Verification emails are not sent during the test phase, so you cannot sign in yet.',
+    'Konuştuğun dil': 'Language you speak',
+    '{name} şu an yanıt vermedi.': '{name} did not answer just now.',
     'Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.':
       'Your microphone turns on when you match. Your 2 minutes start once you are both connected.',
     'Bir kullanıcı daha aramaya katıldığında eşleşirsin.':

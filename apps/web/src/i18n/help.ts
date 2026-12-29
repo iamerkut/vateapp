@@ -28,8 +28,8 @@ const catalog: Catalog = {
     İleri: 'Weiter',
     'Tanıtımı yeniden göster': 'Einführung erneut zeigen',
     'Önce ses': 'Zuerst die Stimme',
-    '“Konuşmaya başla”ya dokun; tercihlerine uyan biriyle sesli eşleşirsin. Fotoğraf yok, önce sohbet.':
-      'Tippe auf „Gespräch starten“ und du wirst mit jemandem verbunden, der zu deinen Filtern passt. Keine Fotos, zuerst das Gespräch.',
+    '“Konuşmaya başla” seni tercihlerine uyan biriyle eşleştirir. “Swipe”ta ise o an hazır olanların kartlarını görür, kimi arayacağını kendin seçersin.':
+      '„Gespräch starten“ verbindet dich mit jemandem, der zu deinen Filtern passt. In „Swipe“ siehst du die Karten der Leute, die gerade bereit sind, und wählst selbst, wen du anrufst.',
     'İlk 2 dakika ücretsiz': 'Die ersten 2 Minuten sind kostenlos',
     'Süre iki taraf bağlandığında başlar. 1 kredi ortak görüşmeye 1 dakika ekler ve yalnız senin kredinden düşer. Gold üyelikte uzatmalar ücretsizdir.':
       'Die Zeit läuft erst, wenn beide verbunden sind. 1 Credit verlängert das gemeinsame Gespräch um 1 Minute und wird nur von deinem Guthaben abgezogen. Mit Gold sind Verlängerungen kostenlos.',
@@ -113,8 +113,8 @@ const catalog: Catalog = {
     İleri: 'Next',
     'Tanıtımı yeniden göster': 'Show the intro again',
     'Önce ses': 'Voice first',
-    '“Konuşmaya başla”ya dokun; tercihlerine uyan biriyle sesli eşleşirsin. Fotoğraf yok, önce sohbet.':
-      'Tap “Start talking” to get matched by voice with someone who fits your filters. No photos, conversation first.',
+    '“Konuşmaya başla” seni tercihlerine uyan biriyle eşleştirir. “Swipe”ta ise o an hazır olanların kartlarını görür, kimi arayacağını kendin seçersin.':
+      '“Start talking” matches you with someone who fits your filters. In “Swipe” you see cards of people who are ready right now and choose who to call yourself.',
     'İlk 2 dakika ücretsiz': 'The first 2 minutes are free',
     'Süre iki taraf bağlandığında başlar. 1 kredi ortak görüşmeye 1 dakika ekler ve yalnız senin kredinden düşer. Gold üyelikte uzatmalar ücretsizdir.':
       'The timer starts once both of you are connected. 1 credit adds 1 minute to the shared call and comes only from your balance. With Gold, extensions are free.',

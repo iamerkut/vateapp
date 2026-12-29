@@ -1534,6 +1534,8 @@ button {
   }
   .dialog-actions > .button {
     flex: 1;
+    min-width: min-content;
+    overflow-wrap: normal;
     padding-left: 12px;
     padding-right: 12px;
   }

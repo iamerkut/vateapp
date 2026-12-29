@@ -37,6 +37,7 @@ import { Metrics } from './metrics.js';
 import { Risk } from './risk.js';
 import { Contracts } from './contracts.js';
 import { localeOf } from './i18n.js';
+import { mailLocale, mails, queueMail } from './mail.js';
 import { Avatars, AVATAR_MAX_BYTES } from './avatars.js';
 const OAUTH_COOKIE = 'anrufix_oauth';
 const uuid = z.string().uuid();
@@ -54,6 +55,18 @@ const reportBody = z.object({
 const email = z.string().email().max(254);
 const password = z.string().min(10).max(128);
 const name = z.string().trim().min(2).max(30);
+const language = z.enum(['Türkçe', 'Almanca', 'İngilizce']);
+const country = z.enum(['Türkiye', 'Almanya', 'Diğer']);
+/** Older app versions send neither language nor country. */
+const signupDetails = {
+  name,
+  gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  adultConsent: z.literal(true),
+  referralCode: z.string().max(16).optional(),
+  language: language.optional(),
+  country: country.optional(),
+};
 const parse = <T>(schema: z.ZodType<T>, v: unknown): T => {
   const result = schema.safeParse(v);
   if (!result.success)
@@ -136,6 +149,8 @@ export class PublicController {
       appStoreUrl: c.APP_STORE_URL,
       playStoreUrl: c.PLAY_STORE_URL,
       googleSignIn: this.google.enabled,
+      // Mail then only reaches the test mailbox, never the person who signs up.
+      mailTest: ['mailpit', 'localhost'].includes(c.SMTP_HOST),
       legalDraft: legal.legalDraft || !customLegal,
       legalVersion: legal.legalVersion,
       privacy: c.LEGAL_PRIVACY || legal.privacy,
@@ -168,21 +183,9 @@ export class PublicController {
     await limit(this.cache, 'contract-mail:' + p.email.toLowerCase(), 4, 86400, busy);
     return this.contracts.create(p, localeOf(r));
   }
-  @Post('auth/register') register(@Body() b: unknown) {
-    return this.auth.register(
-      parse(
-        z.object({
-          email,
-          password,
-          name,
-          gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
-          birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-          adultConsent: z.literal(true),
-          referralCode: z.string().max(16).optional(),
-        }),
-        b,
-      ),
-    );
+  @Post('auth/register') register(@Req() r: any, @Body() b: unknown) {
+    const p = parse(z.object({ email, password, ...signupDetails }), b);
+    return this.auth.register({ ...p, locale: localeOf(r) });
   }
   @Post('auth/login') async login(
     @Req() req: any,
@@ -288,15 +291,15 @@ export class PublicController {
     const p = parse(
       z.object({
         token: z.string().regex(/^[a-f0-9]{64}$/),
-        name,
-        gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
-        birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        adultConsent: z.literal(true),
-        referralCode: z.string().max(16).optional(),
+        ...signupDetails,
       }),
       b,
     );
-    return signedIn(req, res, (await this.auth.completeOauthSignup(p.token, p)).token);
+    return signedIn(
+      req,
+      res,
+      (await this.auth.completeOauthSignup(p.token, { ...p, locale: localeOf(req) })).token,
+    );
   }
   @Post('webhooks/stripe') webhook(@Req() req: any) {
     if (!req.rawBody) throw new BadRequestException('Raw body missing.');
@@ -471,10 +474,10 @@ export class AppController {
           .object({
             name,
             city: z.string().trim().max(60),
-            country: z.enum(['Türkiye', 'Almanya', 'Diğer']),
+            country,
             bio: z.string().max(160),
             showRegion: z.boolean(),
-            language: z.enum(['Türkçe', 'Almanca', 'İngilizce']).optional(),
+            language,
             gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
           })
           .partial(),
@@ -765,25 +768,15 @@ export class AdminController {
       if (p.status === 'suspended') {
         await db.query('DELETE FROM sessions WHERE user_id=$1', [target]);
         await db.query('UPDATE users SET seeking=false WHERE id=$1', [target]);
-        const contact = settings().LEGAL_CONTACT_EMAIL || '[İTİRAZ İLETİŞİM ADRESİ]';
-        await db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-          randomUUID(),
+        await queueMail(
+          db,
           u.email,
-          'Vateapp hesabın askıya alındı',
-          [
-            'Hesabın topluluk kurallarına aykırılık nedeniyle askıya alındı.',
-            '',
-            'Karar: Hesabın, inceleme tamamlanana veya itirazın kabul edilene kadar askıda. Bu sürede giriş yapamaz, eşleşemez ve arama yapamazsın.',
-            'Gerekçe ve dayandığı olgular: ' + p.reason,
-            'Dayanak: Vateapp Kullanım Koşulları ve Topluluk Kuralları.',
-            'Karar yöntemi: Bildirimler ve hesap kayıtları yetkili bir kişi tarafından incelendi; karar otomatik verilmedi.',
-            'Karar tarihi: ' + new Date().toISOString().slice(0, 10),
-            '',
-            'İtiraz: Bu karara itiraz etmek için ' +
-              contact +
-              ' adresine hesabının e-posta adresinden yazabilirsin. İtirazın, kararı vermeyen bir yetkili tarafından incelenir. Mahkemeye başvurma hakkın saklıdır.',
-          ].join('\n'),
-        ]);
+          mails.suspended[mailLocale(u)](
+            p.reason!,
+            new Date().toISOString().slice(0, 10),
+            settings().LEGAL_CONTACT_EMAIL,
+          ),
+        );
       }
       await db.query(
         'INSERT INTO audit_log(id,actor_id,target_id,action,details) VALUES($1,$2,$3,$4,$5)',
@@ -814,20 +807,7 @@ export class AdminController {
       );
       await db.query('DELETE FROM mfa_recovery_codes WHERE user_id=$1', [target]);
       await db.query('DELETE FROM sessions WHERE user_id=$1', [target]);
-      await db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-        randomUUID(),
-        u.email,
-        'Vateapp iki adımlı doğrulaman kapatıldı',
-        [
-          'Destek talebin üzerine hesabındaki iki adımlı doğrulama bir yetkili tarafından kapatıldı ve tüm oturumların sonlandırıldı.',
-          '',
-          'Artık yalnız parolanla giriş yapabilirsin. Güvenliğin için giriş yaptıktan sonra Ayarlar > Hesap güvenliği bölümünden iki adımlı doğrulamayı yeniden aç.',
-          '',
-          'Bu talebi sen yapmadıysan hemen parolanı sıfırla ve ' +
-            (settings().LEGAL_CONTACT_EMAIL || '[DESTEK ADRESİ]') +
-            ' adresine yaz.',
-        ].join('\n'),
-      ]);
+      await queueMail(db, u.email, mails.mfaReset[mailLocale(u)](settings().LEGAL_CONTACT_EMAIL));
       await db.query(
         'INSERT INTO audit_log(id,actor_id,target_id,action,details) VALUES($1,$2,$3,$4,$5)',
         [randomUUID(), r.user.id, target, 'mfa_reset', { reason: p.reason }],

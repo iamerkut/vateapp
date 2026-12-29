@@ -2,16 +2,10 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { randomUUID } from 'node:crypto';
 import { Db } from './db.js';
 import { settings } from './config.js';
+import { mailLocale, mails, queueMail, topicLabel } from './mail.js';
 
 export const SUPPORT_TOPICS = ['account', 'payment', 'safety', 'technical', 'other'] as const;
 export type SupportTopic = (typeof SUPPORT_TOPICS)[number];
-const TOPIC_LABEL: Record<SupportTopic, string> = {
-  account: 'Hesap ve giriş',
-  payment: 'Ödeme, kredi ve Gold',
-  safety: 'Güvenlik ve topluluk',
-  technical: 'Teknik sorun',
-  other: 'Diğer',
-};
 
 @Injectable()
 export class Support {
@@ -21,7 +15,7 @@ export class Support {
     return this.db.tx(async (db) => {
       const u = (
         await db.query(
-          "SELECT email,profile FROM users WHERE id=$1 AND status='active' FOR UPDATE",
+          "SELECT email,profile,preferences FROM users WHERE id=$1 AND status='active' FOR UPDATE",
           [uid],
         )
       ).rows[0];
@@ -44,35 +38,18 @@ export class Support {
         message,
       ]);
       const inbox = settings().LEGAL_CONTACT_EMAIL;
-      const mail = (to: string, subject: string, body: string) =>
-        db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-          randomUUID(),
-          to,
-          subject,
-          body,
-        ]);
       if (inbox)
-        await mail(
-          inbox,
-          'Vateapp destek talebi: ' + TOPIC_LABEL[topic],
-          [
+        await queueMail(db, inbox, {
+          subject: 'Vateapp destek talebi: ' + topicLabel('tr', topic),
+          body: [
             'Talep: ' + id,
-            'Konu: ' + TOPIC_LABEL[topic],
+            'Konu: ' + topicLabel('tr', topic),
             'Kullanıcı: ' + u.profile.name + ' <' + u.email + '>',
             '',
             message,
           ].join('\n'),
-        );
-      await mail(
-        u.email,
-        'Vateapp destek talebin alındı',
-        [
-          'Talebin bize ulaştı. Kayıtlı e-posta adresine yanıt vereceğiz.',
-          '',
-          'Talep numarası: ' + id,
-          'Konu: ' + TOPIC_LABEL[topic],
-        ].join('\n'),
-      );
+        });
+      await queueMail(db, u.email, mails.supportReceipt[mailLocale(u)](id, topic));
       return { id, message: 'Talebin alındı. Yanıtı e-posta adresine göndereceğiz.' };
     });
   }

@@ -9,8 +9,12 @@ export function compatible(a: any, b: any) {
     y = b.matching,
     xGender = a.gold ? x.gender || 'Karışık' : 'Karışık',
     yGender = b.gold ? y.gender || 'Karışık' : 'Karışık';
+  // The other side counts as a speaker through their own language or the one they ask for.
+  const speaks = (wanted: string, other: any) =>
+    wanted === 'Tümü' || wanted === other.matching.language || wanted === other.profile.language;
   return (
-    (x.language === 'Tümü' || y.language === 'Tümü' || x.language === y.language) &&
+    speaks(x.language, b) &&
+    speaks(y.language, a) &&
     (x.country === 'Tümü' || x.country === b.profile.country) &&
     (y.country === 'Tümü' || y.country === a.profile.country) &&
     (xGender === 'Karışık' || xGender === b.profile.gender) &&

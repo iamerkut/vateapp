@@ -31,7 +31,18 @@ import {
 } from './totp.js';
 import { ageOn, MINIMUM_AGE } from './age.js';
 import { recordReferral } from './referrals.js';
+import { mailLocale, mails, queueMail } from './mail.js';
+import type { Locale } from './i18n.js';
 type TokenPurpose = 'verify' | 'reset' | 'email';
+export type SignupDetails = {
+  name: string;
+  gender: string;
+  birthDate: string;
+  referralCode?: string;
+  language?: string;
+  country?: string;
+  locale?: Locale;
+};
 const UNDERAGE = 'Vateapp yalnız 18 yaş ve üzeri kişiler içindir.';
 const scrypt = promisify(scryptCb);
 let dummyHash: Promise<string> | undefined;
@@ -107,16 +118,7 @@ export class AuthService {
     const url = new URL(settings().WEB_ORIGIN);
     url.searchParams.set('auth', purpose);
     url.searchParams.set('token', raw);
-    await db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-      randomUUID(),
-      newEmail || u.email,
-      {
-        verify: 'Vateapp e-posta doğrulama',
-        reset: 'Vateapp parola yenileme',
-        email: 'Vateapp yeni e-posta adresini onayla',
-      }[purpose],
-      'Bu bağlantı 30 dakika geçerlidir: ' + url.toString(),
-    ]);
+    await queueMail(db, newEmail || u.email, mails[purpose][mailLocale(u)](url.toString()));
   }
   private async assertAdult(email: string, birthDate: string) {
     const emailKey = 'underage:' + digest(email.toLowerCase());
@@ -130,7 +132,7 @@ export class AuthService {
   }
   private async insertUser(
     db: SQL,
-    input: { email: string; name: string; gender: string; referralCode?: string },
+    input: Omit<SignupDetails, 'birthDate'> & { email: string },
     passwordHash: string | null,
     verified: boolean,
   ) {
@@ -145,10 +147,10 @@ export class AuthService {
           {
             name: input.name,
             city: '',
-            country: 'Türkiye',
+            country: input.country || 'Türkiye',
             bio: '',
             showRegion: true,
-            language: 'Türkçe',
+            language: input.language || 'Türkçe',
             gender: input.gender,
           },
           verified,
@@ -159,10 +161,15 @@ export class AuthService {
       if (e.code === '23505') throw new ConflictException('Bu e-posta ile kayıt oluşturulamıyor.');
       throw e;
     }
+    if (input.locale)
+      await db.query('UPDATE users SET preferences=preferences||$2::jsonb WHERE id=$1', [
+        id,
+        JSON.stringify({ locale: input.locale }),
+      ]);
     await recordReferral(db, id, input.referralCode);
     return id;
   }
-  async register(input: any) {
+  async register(input: SignupDetails & { email: string; password: string }) {
     await this.assertAdult(input.email, input.birthDate);
     const passwordHash = await hashPassword(input.password);
     return this.db.tx(async (db) => {
@@ -233,10 +240,7 @@ export class AuthService {
     );
     return { signup };
   }
-  async completeOauthSignup(
-    raw: string,
-    input: { name: string; gender: string; birthDate: string; referralCode?: string },
-  ) {
+  async completeOauthSignup(raw: string, input: SignupDetails) {
     const key = 'oauth:signup:' + digest(raw);
     const stored = await this.cache.client.get(key);
     if (!stored) throw new BadRequestException('Kayıt süresi doldu. Google ile yeniden başla.');
@@ -359,12 +363,7 @@ export class AuthService {
       'INSERT INTO audit_log(id,actor_id,target_id,action,details) VALUES($1,$2,$2,$3,$4)',
       [randomUUID(), u.id, 'mfa_recovery_used', { remaining: left }],
     );
-    await db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-      randomUUID(),
-      u.email,
-      'Vateapp kurtarma kodu kullanıldı',
-      `Hesabında bir kurtarma kodu kullanıldı. Kalan kod: ${left}.\n\nBunu sen yapmadıysan hemen parolanı değiştir ve Profil > Hesap güvenliği bölümünden yeni kurtarma kodları oluştur.`,
-    ]);
+    await queueMail(db, u.email, mails.recoveryUsed[mailLocale(u)](left));
     return 'recovery' as const;
   }
   async disableMfa(uid: string, password: string, code: string) {
@@ -396,12 +395,7 @@ export class AuthService {
       if ((await db.query('SELECT 1 FROM users WHERE email=$1', [address])).rowCount)
         throw new ConflictException('Bu e-posta adresi kullanılamıyor.');
       await this.sendToken(db, u, 'email', address);
-      await db.query('INSERT INTO mail_outbox(id,recipient,subject,body) VALUES($1,$2,$3,$4)', [
-        randomUUID(),
-        u.email,
-        'Vateapp e-posta değişikliği talebi',
-        'Hesabının e-posta adresini değiştirme talebi alındı. Yeni adres onaylanana kadar bu adres geçerli kalır. Bu talebi sen yapmadıysan hemen parolanı değiştir.',
-      ]);
+      await queueMail(db, u.email, mails.emailChange[mailLocale(u)]());
       return { message: 'Onay bağlantısı yeni e-posta adresine gönderildi.' };
     });
   }

@@ -8,7 +8,7 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `GET /config`                    | Servis modları, yasal sürüm/taslak durumu ve metinler; secret dönmez                             |
 | `GET /products`                  | Sunucudan doğrulanmış katalog                                                                    |
 | `POST /contracts`                | Girişsiz fesih/cayma bildirimi; kaydeder ve e-postayla teyit eder, aboneliği kendisi değiştirmez |
-| `POST /auth/register`            | `{email,password,name,gender,adultConsent:true}`                                                 |
+| `POST /auth/register`            | `{email,password,name,gender,birthDate,adultConsent:true}`; isteğe bağlı `language`, `country`   |
 | `POST /auth/login`               | `{email,password}`; HttpOnly çerez                                                               |
 | `POST /auth/logout`              | Oturumu kaldır                                                                                   |
 | `POST /auth/forgot`              | `{email}`; parola linki                                                                          |
@@ -34,7 +34,7 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `GET /avatars/:version`          | JPEG; yalnız sahibi, arkadaşları ve karşılıklı beğeniler                                         |
 | `PATCH /preferences`             | Tema, bildirim, hareket, sesler, Gold otomatik uzatma                                            |
 | `PATCH /matching-preferences`    | `{language,country,gender}`; Kadın/Erkek filtresi Gold gerektirir                                |
-| `POST /friends/:id/request`      | Önceden görüşülen kişiye istek                                                                   |
+| `POST /friends/:id/request`      | Önceden görüşülen kişiye istek; reddedilirse 30 gün yinelenemez                                  |
 | `POST /friends/:id/call`         | Arkadaşa 30 saniyelik sesli arama daveti gönder                                                  |
 | `POST /swipe`                    | Swipe ekranını aç/yenile (10 sn’de bir): beni hazır say, hazır ve uygun kişileri döndür          |
 | `DELETE /swipe`                  | Swipe ekranından çık; artık hazır sayılmam                                                       |

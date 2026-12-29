@@ -180,7 +180,8 @@ export function Matching() {
       </div>
       {error && <p role="alert">{error}</p>}
       <p className="subtle">
-        {t('Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.')}
+        {t('Eşleşince mikrofonun açılır. İkiniz de bağlanınca 2 dakikan başlar.')}{' '}
+        {t('Ararken kartın Swipe’ta da görünür; oradan da arama gelebilir.')}
       </p>
       <Button disabled={cancelling} variant="secondary" icon={X} onClick={() => void cancel()}>
         {t('Eşleşmeyi iptal et')}

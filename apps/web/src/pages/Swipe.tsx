@@ -15,7 +15,7 @@ import { Badge, Button, EmptyState } from '../components/ui';
 import { ReportDialog } from '../components/ReportDialog';
 import { Photo } from '../components/Photo';
 import { Ghosts } from '../components/Ghosts';
-import { t } from '../i18n';
+import { localeTag, t } from '../i18n';
 import { playSound } from '../sound';
 import { useApp } from '../state/AppContext';
 import type { Person } from '../types';
@@ -70,7 +70,11 @@ function CardContent({ person }: { person: Person }) {
         {person.reviews > 0 && (
           <li>
             <Star size={15} aria-hidden="true" />
-            {person.rating.toFixed(1)} ({person.reviews})
+            {person.rating.toLocaleString(localeTag(), {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}{' '}
+            ({person.reviews})
           </li>
         )}
       </ul>

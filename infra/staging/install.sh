@@ -46,6 +46,16 @@ chmod 700 /etc/cron.daily/vateapp-backup
 
 # One image at a time keeps the other sites responsive.
 for service in migrate api worker web; do docker compose build -q "$service"; done
+
+# Browser notifications need a key pair of their own; it is created once and stays on this server.
+if ! grep -q '^VAPID_PUBLIC_KEY=.' .env; then
+  read -r public private < <(docker compose run --rm --no-deps -T api node --input-type=module -e \
+    "import w from 'web-push'; const k = w.generateVAPIDKeys(); console.log(k.publicKey, k.privateKey)")
+  [[ -n $public && -n $private ]] || { echo 'Could not create notification keys.' >&2; exit 1; }
+  sed -i -e "s|^VAPID_SUBJECT=.*|VAPID_SUBJECT=https://$host|" \
+    -e "s|^VAPID_PUBLIC_KEY=.*|VAPID_PUBLIC_KEY=$public|" \
+    -e "s|^VAPID_PRIVATE_KEY=.*|VAPID_PRIVATE_KEY=$private|" .env
+fi
 docker compose up -d --wait --wait-timeout 180 postgres redis mailpit api worker web
 
 # Replace only this host's nginx site, and put the old one back if nginx rejects the new one.

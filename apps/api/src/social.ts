@@ -6,6 +6,8 @@ import { Events } from './redis.js';
 import { Billing } from './billing.js';
 import { checkPassword, NO_PASSWORD } from './auth.js';
 import { Push } from './push.js';
+/** A refused request cannot be repeated for this long; the other side may still ask. */
+const REFUSAL_DAYS = 30;
 @Injectable()
 export class Social {
   constructor(
@@ -103,16 +105,23 @@ export class Social {
       )
         return false;
       const existing = (
-        await db.query('SELECT status FROM friend_requests WHERE from_id=$1 AND to_id=$2', [
-          uid,
-          target,
-        ])
+        await db.query(
+          `SELECT status,declined_at>now()-interval '${REFUSAL_DAYS} days' AS paused,
+                  notified_at>now()-interval '24 hours' AS notified
+           FROM friend_requests WHERE from_id=$1 AND to_id=$2`,
+          [uid, target],
+        )
       ).rows[0];
+      if (existing?.status === 'pending') return false;
+      if (existing?.paused) throw new ForbiddenException('Bu kişiye şu anda istek gönderilemiyor.');
+      const notify = !existing?.notified;
       await db.query(
-        "INSERT INTO friend_requests(id,from_id,to_id) VALUES($1,$2,$3) ON CONFLICT(from_id,to_id) DO UPDATE SET status='pending'",
-        [randomUUID(), uid, target],
+        `INSERT INTO friend_requests(id,from_id,to_id,notified_at) VALUES($1,$2,$3,now())
+         ON CONFLICT(from_id,to_id) DO UPDATE SET status='pending',declined_at=NULL,
+           notified_at=CASE WHEN $4 THEN now() ELSE friend_requests.notified_at END`,
+        [randomUUID(), uid, target, notify],
       );
-      return existing?.status !== 'pending';
+      return notify;
     });
     await this.events.publish([uid, target]);
     if (shouldNotify) {
@@ -156,7 +165,9 @@ export class Social {
   async decline(uid: string, id: string) {
     const r = (
       await this.db.query(
-        "UPDATE friend_requests SET status='declined' WHERE id=$1 AND (from_id=$2 OR to_id=$2) RETURNING *",
+        `UPDATE friend_requests SET status=CASE WHEN to_id=$2 THEN 'declined' ELSE 'cancelled' END,
+           declined_at=CASE WHEN to_id=$2 THEN now() ELSE declined_at END
+         WHERE id=$1 AND status='pending' AND (from_id=$2 OR to_id=$2) RETURNING *`,
         [id, uid],
       )
     ).rows[0];

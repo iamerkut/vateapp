@@ -10,6 +10,8 @@ import { Db, user, type SQL } from './db.js';
 import { settings, products } from './config.js';
 import { Events } from './redis.js';
 import { LEGAL_VERSION } from './legal.js';
+import { intlTag, mailLocale, mails } from './mail.js';
+import type { Locale } from './i18n.js';
 export async function creditOrder(db: SQL, order: any) {
   const u = await user(db, order.user_id, true);
   const reference = 'order:' + order.id;
@@ -32,54 +34,106 @@ export async function creditOrder(db: SQL, order: any) {
   await queueOrderConfirmation(db, order);
   return true;
 }
-const money = (minor: number, currency: string) =>
-  new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency.toUpperCase() }).format(
-    minor / 100,
-  );
+const money = (minor: number, currency: string, locale: Locale) =>
+  new Intl.NumberFormat(intlTag(locale), {
+    style: 'currency',
+    currency: currency.toUpperCase(),
+  }).format(minor / 100);
+const ORDER = {
+  tr: {
+    subject: 'Vateapp sipariş teyidi',
+    received: 'Siparişin alındı.',
+    order: 'Sipariş numarası: ',
+    product: 'Ürün: ',
+    amount: 'Tutar: ',
+    monthly: ' / ay (deneme süresi varsa bitiminde tahsil edilir)',
+    credits: 'Krediler: ',
+    goldConsent: (at: string, version: string) =>
+      `Hizmetin 14 günlük cayma süresi dolmadan başlamasını açıkça talep ettin (${at}, metin sürümü ${version}). Cayma hakkın sürer; süresi içinde cayarsan o ana kadar sağlanan hizmetin orantılı bedeli istenebilir.`,
+    creditsConsent: (at: string, version: string) =>
+      `Dijital içeriğin cayma süresi dolmadan hemen sağlanmasını açıkça talep ettin ve bu durumda 14 günlük cayma hakkının sona ereceğini onayladın (${at}, metin sürümü ${version}).`,
+    terms: 'Ödeme, cayma ve iade koşulları Vateapp uygulamasındaki Hukuki Merkez’de yer alır: ',
+    withdraw: 'Cayma bildirimi: ',
+    cancel: 'Abonelik feshi: ',
+    names: {} as Record<string, string>,
+  },
+  de: {
+    subject: 'Vateapp: Bestellbestätigung',
+    received: 'Deine Bestellung ist eingegangen.',
+    order: 'Bestellnummer: ',
+    product: 'Produkt: ',
+    amount: 'Betrag: ',
+    monthly: ' / Monat (bei einer Testphase erst nach deren Ende fällig)',
+    credits: 'Credits: ',
+    goldConsent: (at: string, version: string) =>
+      `Du hast ausdrücklich verlangt, dass die Leistung vor Ablauf der 14-tägigen Widerrufsfrist beginnt (${at}, Textfassung ${version}). Dein Widerrufsrecht besteht weiter; bei einem fristgerechten Widerruf kann für die bis dahin erbrachte Leistung ein anteiliger Betrag verlangt werden.`,
+    creditsConsent: (at: string, version: string) =>
+      `Du hast ausdrücklich verlangt, dass die digitalen Inhalte sofort und vor Ablauf der Widerrufsfrist bereitgestellt werden, und bestätigt, dass dein 14-tägiges Widerrufsrecht dadurch erlischt (${at}, Textfassung ${version}).`,
+    terms: 'Die Zahlungs-, Widerrufs- und Erstattungsbedingungen findest du in Vateapp unter: ',
+    withdraw: 'Widerruf erklären: ',
+    cancel: 'Abo kündigen: ',
+    names: {
+      small: 'Noch ein bisschen reden',
+      medium: 'Mehr Zeit zum Reden',
+      large: 'Ausgiebig plaudern',
+      gold: 'Gold Plus monatlich',
+    } as Record<string, string>,
+  },
+  en: {
+    subject: 'Vateapp: order confirmation',
+    received: 'We received your order.',
+    order: 'Order number: ',
+    product: 'Product: ',
+    amount: 'Amount: ',
+    monthly: ' / month (charged after the trial, if there is one)',
+    credits: 'Credits: ',
+    goldConsent: (at: string, version: string) =>
+      `You expressly asked for the service to start before the 14-day withdrawal period ends (${at}, text version ${version}). You keep your right of withdrawal; if you withdraw in time, a proportionate amount for the service provided until then may be charged.`,
+    creditsConsent: (at: string, version: string) =>
+      `You expressly asked for the digital content to be supplied immediately, before the withdrawal period ends, and confirmed that your 14-day right of withdrawal is lost as a result (${at}, text version ${version}).`,
+    terms: 'The payment, withdrawal and refund terms are available in Vateapp at: ',
+    withdraw: 'Withdraw from the contract: ',
+    cancel: 'Cancel the subscription: ',
+    names: {
+      small: 'A little longer',
+      medium: 'More time to talk',
+      large: 'Long conversations',
+      gold: 'Gold Plus monthly',
+    } as Record<string, string>,
+  },
+} satisfies Record<Locale, unknown>;
 export async function queueOrderConfirmation(db: SQL, order: any) {
+  const locale = mailLocale(
+    (await db.query('SELECT preferences FROM users WHERE id=$1', [order.user_id])).rows[0],
+  );
+  const x = ORDER[locale];
   const product = products().find((p) => p.id === order.product_id);
+  const gold = order.kind === 'gold';
+  const origin = settings().WEB_ORIGIN;
+  const consent = gold ? x.goldConsent : x.creditsConsent;
   const lines = [
-    'Siparişin alındı.',
+    x.received,
     '',
-    'Sipariş numarası: ' + order.id,
-    'Ürün: ' + (product?.label || order.product_id),
-    order.kind === 'gold'
-      ? 'Tutar: ' +
-        money(order.amount_minor, order.currency) +
-        ' / ay (deneme süresi varsa bitiminde tahsil edilir)'
-      : 'Tutar: ' + money(order.amount_minor, order.currency),
-    order.kind === 'credits' ? 'Krediler: ' + order.credits : '',
+    x.order + order.id,
+    x.product + (x.names[order.product_id] || product?.label || order.product_id),
+    x.amount + money(order.amount_minor, order.currency, locale) + (gold ? x.monthly : ''),
+    order.kind === 'credits' ? x.credits + order.credits : '',
     '',
-    order.withdrawal_consent_at && order.kind === 'gold'
-      ? 'Hizmetin 14 günlük cayma süresi dolmadan başlamasını açıkça talep ettin (' +
-        new Date(order.withdrawal_consent_at).toISOString() +
-        ', metin sürümü ' +
-        order.withdrawal_consent_version +
-        '). Cayma hakkın sürer; süresi içinde cayarsan o ana kadar sağlanan hizmetin orantılı bedeli istenebilir.'
-      : order.withdrawal_consent_at
-        ? 'Dijital içeriğin cayma süresi dolmadan hemen sağlanmasını açıkça talep ettin ve bu durumda 14 günlük cayma hakkının sona ereceğini onayladın (' +
-          new Date(order.withdrawal_consent_at).toISOString() +
-          ', metin sürümü ' +
-          order.withdrawal_consent_version +
-          ').'
-        : '',
-    'Ödeme, cayma ve iade koşulları Vateapp uygulamasındaki Hukuki Merkez’de yer alır: ' +
-      settings().WEB_ORIGIN +
-      '/payments',
-    'Cayma bildirimi: ' + settings().WEB_ORIGIN + '/withdraw',
-    order.kind === 'gold' ? 'Abonelik feshi: ' + settings().WEB_ORIGIN + '/cancel' : '',
+    order.withdrawal_consent_at
+      ? consent(
+          new Date(order.withdrawal_consent_at).toISOString(),
+          order.withdrawal_consent_version,
+        )
+      : '',
+    x.terms + origin + '/payments',
+    x.withdraw + origin + '/withdraw',
+    gold ? x.cancel + origin + '/cancel' : '',
   ].filter((line, i, all) => line || all[i - 1]);
   await db.query(
     `INSERT INTO mail_outbox(id,recipient,subject,body,reference)
      SELECT $1,email,$2,$3,$4 FROM users WHERE id=$5
      ON CONFLICT(reference) WHERE reference IS NOT NULL DO NOTHING`,
-    [
-      randomUUID(),
-      'Vateapp sipariş teyidi',
-      lines.join('\n'),
-      'order-confirmation:' + order.id,
-      order.user_id,
-    ],
+    [randomUUID(), x.subject, lines.join('\n'), 'order-confirmation:' + order.id, order.user_id],
   );
 }
 async function grantGoldCredits(
@@ -404,6 +458,13 @@ export class Billing {
             'UPDATE users SET gold_trial_used_at=COALESCE(gold_trial_used_at,now()) WHERE id=$1',
             [uid],
           );
+          const locale = mailLocale(
+            (await db.query('SELECT preferences FROM users WHERE id=$1', [uid])).rows[0],
+          );
+          const reminder = mails.trialReminder[locale](
+            money(order.amount_minor, order.currency, locale),
+            this.config.WEB_ORIGIN,
+          );
           await db.query(
             `INSERT INTO mail_outbox(id,recipient,subject,body,next_at,reference)
              SELECT $1,email,$2,$3,GREATEST(now(),to_timestamp($4)-interval '48 hours'),$5
@@ -412,8 +473,8 @@ export class Billing {
                subject=EXCLUDED.subject,body=EXCLUDED.body`,
             [
               randomUUID(),
-              'Gold Plus denemen 2 gün sonra yenilenecek',
-              `Ücretsiz denemen 2 gün sonra sona erecek ve Gold Plus aylık ${money(order.amount_minor, order.currency)} karşılığında yenilenecek. İptal etmek için aboneliğini yönet: ${this.config.WEB_ORIGIN}/gold veya giriş yapmadan feshet: ${this.config.WEB_ORIGIN}/cancel`,
+              reminder.subject,
+              reminder.body,
               snapshot.trial_end,
               'gold-trial-reminder:' + snapshot.id,
               uid,

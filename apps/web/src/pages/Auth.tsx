@@ -23,6 +23,8 @@ function adultCutoff() {
   d.setFullYear(d.getFullYear() - 18);
   return d.toISOString().slice(0, 10);
 }
+const MAIL_TEST =
+  'Test dönemindeyiz: e-postalar henüz gerçek adreslere gönderilmiyor. E-postayla gelen bağlantı sana ulaşmaz.';
 const REFERRAL_KEY = 'anrufix.ref';
 function referralCode() {
   const fromLink = new URLSearchParams(location.search).get('ref')?.toUpperCase();
@@ -54,6 +56,10 @@ export function Auth() {
     [name, setName] = useState(initial === 'oauth-signup' ? query.get('name') || '' : ''),
     [gender, setGender] = useState(''),
     [birthDate, setBirthDate] = useState(''),
+    [language, setLanguage] = useState(
+      { tr: 'Türkçe', de: 'Almanca', en: 'İngilizce' }[getLocale()],
+    ),
+    [country, setCountry] = useState(''),
     [message, setMessage] = useState(
       initial === 'oauth-error' ? t('Google ile giriş tamamlanamadı. Yeniden dene.') : '',
     ),
@@ -103,6 +109,8 @@ export function Auth() {
                   name,
                   gender,
                   birthDate,
+                  language,
+                  country,
                   adultConsent: true,
                   referralCode: referral,
                 }
@@ -112,6 +120,8 @@ export function Auth() {
                     name,
                     gender,
                     birthDate,
+                    language,
+                    country,
                     adultConsent: true,
                     referralCode: referral,
                   }
@@ -138,7 +148,17 @@ export function Auth() {
         // Without the query this address is the landing page; keep the form and its message.
         if (page === 'home') navigate('login');
         switchMode('login');
-        setMessage(result.message);
+        setMessage(
+          !config?.mailTest
+            ? result.message
+            : mode === 'register'
+              ? t(
+                  'Hesabın oluşturuldu. Test döneminde doğrulama e-postası gönderilmediği için şimdilik giriş yapamazsın.',
+                )
+              : ['forgot', 'resend'].includes(mode)
+                ? t(MAIL_TEST)
+                : result.message,
+        );
       }
     } catch (e) {
       setFailed(true);
@@ -219,6 +239,9 @@ export function Auth() {
               )}
             </p>
           )}
+          {config?.mailTest && ['register', 'forgot', 'resend'].includes(mode) && (
+            <p className="info-note">{t(MAIL_TEST)}</p>
+          )}
           <form onSubmit={submit}>
             {signup && (
               <>
@@ -242,6 +265,25 @@ export function Auth() {
                     <option value="Kadın">{t('Kadın')}</option>
                     <option value="Erkek">{t('Erkek')}</option>
                     <option value="Belirtmek istemiyorum">{t('Belirtmek istemiyorum')}</option>
+                  </select>
+                </label>
+                <label className="field">
+                  {t('Konuştuğun dil')}
+                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <option value="Türkçe">{t('Türkçe')}</option>
+                    <option value="Almanca">{t('Almanca')}</option>
+                    <option value="İngilizce">{t('İngilizce')}</option>
+                  </select>
+                </label>
+                <label className="field">
+                  {t('Ülke')}
+                  <select required value={country} onChange={(e) => setCountry(e.target.value)}>
+                    <option value="" disabled>
+                      {t('Seç')}
+                    </option>
+                    <option value="Türkiye">{t('Türkiye')}</option>
+                    <option value="Almanya">{t('Almanya')}</option>
+                    <option value="Diğer">{t('Diğer')}</option>
                   </select>
                 </label>
                 <label className="field">

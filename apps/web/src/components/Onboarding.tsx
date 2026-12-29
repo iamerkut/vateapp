@@ -16,7 +16,7 @@ const steps: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: AudioLines,
     title: 'Önce ses',
-    text: '“Konuşmaya başla”ya dokun; tercihlerine uyan biriyle sesli eşleşirsin. Fotoğraf yok, önce sohbet.',
+    text: '“Konuşmaya başla” seni tercihlerine uyan biriyle eşleştirir. “Swipe”ta ise o an hazır olanların kartlarını görür, kimi arayacağını kendin seçersin.',
   },
   {
     icon: Clock3,

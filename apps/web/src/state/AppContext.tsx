@@ -71,6 +71,8 @@ interface ContextValue {
     goldMonthlyCredits: number;
     pushPublicKey: string;
     googleSignIn?: boolean;
+    /** Mails only reach the test mailbox. */
+    mailTest?: boolean;
     contactEmail?: string;
     appStoreUrl?: string;
     playStoreUrl?: string;

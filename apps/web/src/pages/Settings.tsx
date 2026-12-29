@@ -44,7 +44,7 @@ function jumpTo(id: string) {
 export function Profile() {
   const { state, dispatch, notify, navigate, busy } = useApp();
   const [edits, setEdits] = useState<
-    Partial<Omit<ProfileType, 'email' | 'language' | 'avatar' | 'photoInSwipe'>>
+    Partial<Omit<ProfileType, 'email' | 'avatar' | 'photoInSwipe'>>
   >({});
   const form = { ...state.data.profile, ...edits };
   const name = form.name.trim();
@@ -137,6 +137,17 @@ export function Profile() {
                   <option value="Kadın">{t('Kadın')}</option>
                   <option value="Erkek">{t('Erkek')}</option>
                   <option value="Belirtmek istemiyorum">{t('Belirtmek istemiyorum')}</option>
+                </select>
+              </label>
+              <label className="field">
+                {t('Konuştuğun dil')}
+                <select
+                  value={form.language || 'Türkçe'}
+                  onChange={(e) => change('language', e.target.value)}
+                >
+                  <option value="Türkçe">{t('Türkçe')}</option>
+                  <option value="Almanca">{t('Almanca')}</option>
+                  <option value="İngilizce">{t('İngilizce')}</option>
                 </select>
               </label>
               <label className="field">

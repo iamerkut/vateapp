@@ -93,6 +93,9 @@ before(async () => {
   await pg.exec(
     await readFile(new URL('../migrations/021_swipe_reports.sql', import.meta.url), 'utf8'),
   );
+  await pg.exec(
+    await readFile(new URL('../migrations/022_friend_request_pause.sql', import.meta.url), 'utf8'),
+  );
   db = { ...wrap(pg), tx: (fn) => pg.transaction((t) => fn(wrap(t))) };
 });
 beforeEach(async () => {
@@ -280,6 +283,39 @@ test('new friend request notifies only the recipient and pending retries do not 
     [[[b], 'friend-request']],
   );
   assert.deepEqual(pushed, [b]);
+});
+test('a refused friend request pauses for 30 days, a withdrawn one does not, and both notify once a day', async () => {
+  const pushed = [];
+  const service = new Social(
+    db,
+    events,
+    {},
+    {},
+    { friendRequest: async (uid) => pushed.push(uid) },
+  );
+  const request = (from) => row('SELECT * FROM friend_requests WHERE from_id=$1', [from]);
+  await service.request(a, b);
+  await service.decline(a, (await request(a)).id);
+  assert.equal((await request(a)).status, 'cancelled');
+  await service.request(a, b);
+  assert.deepEqual(pushed, [b], 'Withdrawing and asking again must not notify twice');
+  await service.decline(b, (await request(a)).id);
+  await assert.rejects(service.request(a, b), /şu anda istek gönderilemiyor/);
+  await service.request(b, a);
+  assert.deepEqual(pushed, [b, a], 'The person who refused may still ask');
+  await db.query(
+    "UPDATE friend_requests SET declined_at=now()-interval '31 days' WHERE from_id=$1",
+    [a],
+  );
+  await db.query(
+    "UPDATE friend_requests SET notified_at=now()-interval '2 days' WHERE from_id=$1",
+    [a],
+  );
+  await service.request(a, b);
+  assert.deepEqual(pushed, [b, a, b]);
+  await service.accept(b, (await request(a)).id);
+  await service.decline(b, (await request(a)).id);
+  assert.equal((await request(a)).status, 'accepted', 'Only a pending request can be answered');
 });
 test('push subscription belongs to the latest authenticated account on a device', async () => {
   const service = new Push(db);
@@ -621,6 +657,29 @@ test('password hashing, email verification and single-use tokens', async () => {
       .adult_confirmed_at,
   );
   const mail = await row("SELECT body FROM mail_outbox WHERE recipient='new@test.invalid'");
+  assert.equal(
+    (await row("SELECT profile FROM users WHERE email='new@test.invalid'")).profile.language,
+    'Türkçe',
+  );
+  await service.register({
+    name: 'Neu',
+    email: 'neu@test.invalid',
+    password,
+    gender: 'Belirtmek istemiyorum',
+    birthDate: '1990-01-01',
+    language: 'Almanca',
+    country: 'Almanya',
+    locale: 'de',
+  });
+  const german = await row("SELECT * FROM users WHERE email='neu@test.invalid'");
+  assert.equal(german.profile.language, 'Almanca');
+  assert.equal(german.profile.country, 'Almanya');
+  assert.equal(german.preferences.locale, 'de');
+  assert.equal(german.preferences.notifications, true);
+  assert.match(
+    (await row("SELECT subject FROM mail_outbox WHERE recipient='neu@test.invalid'")).subject,
+    /bestätigen/,
+  );
   const token = new URL(mail.body.split(' ').at(-1)).searchParams.get('token');
   await assert.rejects(service.login('new@test.invalid', password));
   await service.consume(token, 'verify');
@@ -759,6 +818,12 @@ test('matching preferences respect language, region and bilateral Gold gender fi
   assert.equal(compatible(x, y), true);
   assert.equal(compatible(x, { ...y, matching: { ...y.matching, language: 'İngilizce' } }), false);
   assert.equal(compatible(x, { ...y, profile: { ...y.profile, gender: 'Erkek' } }), false);
+  const anyLanguage = { ...y, matching: { ...y.matching, language: 'Tümü' } };
+  assert.equal(compatible(x, anyLanguage), false, '"Any" does not mean speaking it');
+  assert.equal(
+    compatible(x, { ...anyLanguage, profile: { ...y.profile, language: 'Türkçe' } }),
+    true,
+  );
   assert.equal(
     compatible(x, { ...y, gold: false, matching: { ...y.matching, gender: 'Kadın' } }),
     true,

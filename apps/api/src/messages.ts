@@ -1,5 +1,7 @@
 export const messages: { de: Record<string, string>; en: Record<string, string> } = {
   de: {
+    'Bu kişiye şu anda istek gönderilemiyor.':
+      'Du kannst dieser Person gerade keine Anfrage senden.',
     'Fotoğraf okunamadı. Başka bir fotoğraf dene.':
       'Das Foto konnte nicht gelesen werden. Versuch es mit einem anderen.',
     'Fotoğraf bulunamadı.': 'Foto nicht gefunden.',
@@ -136,6 +138,7 @@ export const messages: { de: Record<string, string>; en: Record<string, string> 
     'Bu arama daveti sana ait değil.': 'Diese Anrufeinladung gehört nicht dir.',
   },
   en: {
+    'Bu kişiye şu anda istek gönderilemiyor.': 'You cannot send this person a request right now.',
     'Fotoğraf okunamadı. Başka bir fotoğraf dene.': 'Could not read the photo. Try another one.',
     'Fotoğraf bulunamadı.': 'Photo not found.',
     'Kalp gönderilemiyor.': 'You can’t send a heart right now.',
