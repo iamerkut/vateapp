@@ -208,7 +208,13 @@ export function MatchPreferences() {
           <div className="distance-location">
             <LocateFixed size={20} aria-hidden="true" />
             <p>
-              <strong>{locatedAt ? t('Konumun paylaşılıyor') : t('Konumun kapalı')}</strong>
+              <strong aria-live="polite">
+                {locating
+                  ? t('Bekle…')
+                  : locatedAt
+                    ? t('Konumun paylaşılıyor')
+                    : t('Konumun kapalı')}
+              </strong>
               {locatedAt
                 ? t('Yaklaşık 1 km hassasiyetle saklanır; kimseye gösterilmez.')
                 : form.distance
@@ -223,7 +229,7 @@ export function MatchPreferences() {
                   if (await locate(shareLocation)) notify(t('Konumun güncellendi.'));
                 }}
               >
-                {locating ? t('Bekle…') : locatedAt ? t('Güncelle') : t('Konumumu paylaş')}
+                {locatedAt ? t('Güncelle') : t('Konumumu paylaş')}
               </button>
               {locatedAt && (
                 <button

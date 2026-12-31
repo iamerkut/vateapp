@@ -5,21 +5,24 @@ import { t } from './i18n';
 const STALE_MS = 3600000;
 const coarse = (degrees: number) => Math.round(degrees * 100) / 100;
 
-function position() {
+/** Mobile networks and Wi-Fi are quick and enough; phones without that service fall back to GPS. */
+function position(gps = false): Promise<GeolocationPosition> {
   return new Promise<GeolocationPosition>((resolve, reject) => {
     if (!navigator.geolocation)
       return reject(new Error(t('Bu cihaz konum bilgisini desteklemiyor.')));
     navigator.geolocation.getCurrentPosition(
       resolve,
-      (e) =>
+      (e) => {
+        if (e.code !== e.PERMISSION_DENIED && !gps) return resolve(position(true));
         reject(
           new Error(
             e.code === e.PERMISSION_DENIED
               ? t('Konum izni kapalı. Cihazının veya tarayıcının ayarlarından Vateapp için aç.')
               : t('Konumun alınamadı. Konum servisinin açık olduğunu kontrol edip tekrar dene.'),
           ),
-        ),
-      { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 },
+        );
+      },
+      { enableHighAccuracy: gps, timeout: gps ? 20000 : 8000, maximumAge: 600000 },
     );
   });
 }
