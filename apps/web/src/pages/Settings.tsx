@@ -8,7 +8,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Crown,
   Download,
   FileText,
   KeyRound,
@@ -20,7 +19,6 @@ import {
   MapPinOff,
   Monitor,
   Moon,
-  RotateCcw,
   Settings2,
   ShieldAlert,
   ShieldCheck,
@@ -32,7 +30,7 @@ import { Avatar, Badge, Button, Modal, PageHeading, Toggle } from '../components
 import { native, saveFile } from '../native';
 import { disablePush, enablePush, pushStatus, type PushStatus } from '../push';
 import { LOCALES, getLocale, localeTag, setLocale, t, tc, type Locale } from '../i18n';
-import type { MatchPreferences as MatchPreferencesType, Profile as ProfileType } from '../types';
+import type { Profile as ProfileType } from '../types';
 import './settings.css';
 
 function jumpTo(id: string) {
@@ -899,116 +897,6 @@ export function Preferences() {
           />
         </section>
       </div>
-    </div>
-  );
-}
-const openFilters: MatchPreferencesType = {
-  language: 'Tümü',
-  country: 'Tümü',
-  gender: 'Karışık',
-};
-export function MatchPreferences() {
-  const { state, dispatch, notify, navigate, busy } = useApp();
-  const [form, setForm] = useState(state.data.matching);
-  const gender = state.data.gold ? form.gender : 'Karışık';
-  return (
-    <div className="settings-page">
-      <PageHeading
-        eyebrow={t('HESABIM')}
-        title={t('Kiminle merhabalaşalım?')}
-        description={t(
-          'Dil, bölge ve cinsiyet tercihini belirle. Uygun kişiler arasından rastgele eşleşirsin.',
-        )}
-      />
-      <form
-        className="panel settings-panel match-filters"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!busy && (await dispatch({ type: 'MATCHING', patch: { ...form, gender } }))) {
-            notify(t('Eşleşme tercihleri kaydedildi.'));
-            navigate('home');
-          }
-        }}
-      >
-        <div className="settings-fields">
-          <label className="field">
-            {t('Konuşma dili')}
-            <select
-              value={form.language}
-              onChange={(e) => setForm({ ...form, language: e.target.value })}
-            >
-              <option value="Tümü">{t('Tümü')}</option>
-              <option value="Türkçe">{t('Türkçe')}</option>
-              <option value="Almanca">{t('Almanca')}</option>
-              <option value="İngilizce">{t('İngilizce')}</option>
-            </select>
-          </label>
-          <label className="field">
-            {t('Bölge')}
-            <select
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-            >
-              <option value="Tümü">{t('Tümü')}</option>
-              <option value="Türkiye">{t('Türkiye')}</option>
-              <option value="Almanya">{t('Almanya')}</option>
-            </select>
-          </label>
-          <label className="field">
-            {t('Cinsiyet tercihi')}
-            <select
-              value={gender}
-              aria-describedby="gender-help"
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  gender: e.target.value as MatchPreferencesType['gender'],
-                })
-              }
-            >
-              <option value="Karışık">{t('Karışık')}</option>
-              <option value="Kadın" disabled={!state.data.gold}>
-                {t('Kadın')}
-                {!state.data.gold ? ' · Gold' : ''}
-              </option>
-              <option value="Erkek" disabled={!state.data.gold}>
-                {t('Erkek')}
-                {!state.data.gold ? ' · Gold' : ''}
-              </option>
-            </select>
-          </label>
-        </div>
-        <div className="settings-note">
-          <div className="flex items-start gap-2">
-            {state.data.gold ? <Globe2 size={19} aria-hidden /> : <Crown size={19} aria-hidden />}
-            <p id="gender-help">
-              {state.data.gold
-                ? t(
-                    'Tercihler iki taraf için de uygulanır. Karışık seçim daha fazla eşleşme sunar.',
-                  )
-                : t('Kadın veya Erkek filtresi Gold üyelerine özeldir.')}
-            </p>
-          </div>
-          {!state.data.gold && (
-            <Button type="button" variant="secondary" onClick={() => navigate('gold')}>
-              {t('Gold’u incele')}
-            </Button>
-          )}
-        </div>
-        <div className="settings-actions">
-          <Button
-            variant="ghost"
-            icon={RotateCcw}
-            disabled={busy}
-            onClick={() => setForm(openFilters)}
-          >
-            {t('Filtreleri sıfırla')}
-          </Button>
-          <Button type="submit" icon={Check} disabled={busy}>
-            {t('Tercihleri kaydet')}
-          </Button>
-        </div>
-      </form>
     </div>
   );
 }

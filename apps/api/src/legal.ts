@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = '2026-12-25-draft.7';
+export const LEGAL_VERSION = '2026-12-31-draft.8';
 
 type LegalIdentity = {
   GOLD_TRIAL_DAYS?: number;
@@ -73,6 +73,7 @@ Bu politika Vateapp web uygulamasını, hesap işlemlerini, rastgele eşleşmeyi
 3. İşlediğimiz veri kategorileri
 • Hesap verileri: e-posta, parola özeti, doğrulama ve oturum kayıtları, 18+ beyanı ve kontrol zamanı (kayıtta girilen doğum tarihi yalnız yaşı hesaplamak için kullanılır, saklanmaz; 18 yaş altı denemede e-posta adresinin özeti 30 gün tutulur), koşul kabul zamanı.
 • Profil ve tercih verileri: görünen ad, ülke/şehir, dil, cinsiyet beyanı, biyografi, isteğe bağlı profil fotoğrafı, görünürlük, eşleşme ve bildirim tercihleri. Fotoğrafın arkadaşlarına, karşılıklı beğenide ve kapatmadıysan sen hazırken Swipe kartında diğer kullanıcılara gösterilir; bu görünürlüğü profilinden istediğin an değiştirebilirsin. Fotoğrafın rastgele eşleşmede gösterilmez; yetkili yöneticiler güvenlik incelemesi için görebilir ve kaldırabilir. Swipe ekranını açtığında veya eşleşme ararken, tercihleri uyan ve o an hazır olan kullanıcılar kartında görünen adını, dilini, değerlendirme ortalamanı, Gold durumunu ve izin verdiysen bölgeni görür; ekrandan çıkınca kartın kısa süre içinde kalkar.
+• Yaklaşık konum (isteğe bağlı): yalnız konumunu paylaşırsan cihazının konumu yaklaşık 1 km’ye yuvarlanarak saklanır ve yalnız mesafe tercihine göre eşleşme için kullanılır. Yalnız son konum tutulur, konum geçmişi oluşturulmaz. Paylaşım açıkken, izin verdiysen, eşleşme veya Swipe ekranını açtığında yenilenir. Diğer kullanıcılara konumun ya da aranızdaki mesafe gösterilmez; mesafe sınırı koyan biriyle eşleşmen o sınırın içinde olduğunu belli eder.
 • Sosyal veriler: arkadaşlıklar, istekler, engeller, doğrudan arama davetleri, tepkiler, gönderilen kalpler ve isteğe bağlı özel kart notları. Kalbin ve notun diğer kişiye yalnızca karşılıklı beğenide gösterilir. Biyografin kendiliğinden paylaşılmaz; kopyalayıp gönderdiğin not ayrı kaydedilir. Notlara hassas bilgi ekleme.
 • Görüşme metadatası: katılımcılar, başlangıç/bitiş zamanı, süre, uzatma ve teknik durum. Vateapp uygulama katmanı ses kaydı yapmaz ve konuşma içeriğini saklamaz. Gerçek medya sağlayıcısının geçici teknik işlemleri kendi sözleşmesine tabidir.
 • Finansal veriler: kredi bakiyesi, değiştirilemez cüzdan defteri, sipariş/abonelik kimlikleri, tutar, para birimi, iade veya itiraz durumu. Tam kart bilgileri Vateapp sunucusunda tutulmaz; ödeme sağlayıcısı işler.
@@ -88,10 +89,11 @@ Ses, cinsiyet veya başka bir veri kimlik doğrulama amacıyla biyometrik şablo
 • Hesap, eşleşme, görüşme, arkadaşlık, kredi ve Gold hizmetlerini sunmak: GDPR m.6(1)(b), sözleşmenin kurulması/ifası.
 • Vergi, muhasebe, tüketici ve kolluk yükümlülükleri: GDPR m.6(1)(c), hukuki yükümlülük.
 • Dolandırıcılık, kötüye kullanım, güvenlik, hata giderme, hak talepleri ve hizmetin savunulması: GDPR m.6(1)(f), meşru menfaat. Bu işlemlerde kullanıcı haklarıyla dengeleme yapılır.
+• Yaklaşık konumu mesafeye göre eşleşmede kullanmak: GDPR m.6(1)(a), açık izin. İzni Eşleşme tercihlerinden “Konumumu kaldır” ile geri alabilirsin.
 • İsteğe bağlı Web Push ve zorunlu olmayan teknolojiler: gerektiğinde GDPR m.6(1)(a) ve TDDDG/ePrivacy kapsamında izin. İzin her zaman geri alınabilir.
 • Özel nitelikli veri işlemeyi gerektiren yeni özellikler: yalnız uygun GDPR m.9 şartı sağlandığında.
 
-Hizmet için zorunlu veriler verilmezse hesap veya ilgili özellik sunulamayabilir. Profil biyografisi, profil fotoğrafı, bölge görünürlüğü ve push aboneliği isteğe bağlıdır.
+Hizmet için zorunlu veriler verilmezse hesap veya ilgili özellik sunulamayabilir. Profil biyografisi, profil fotoğrafı, bölge görünürlüğü, konum paylaşımı ve push aboneliği isteğe bağlıdır.
 
 5. Verilerin kaynağı
 Veriler doğrudan kullanıcıdan, uygulama kullanımı sırasında sunucu olaylarından ve doğrulanmış ödeme/medya/e-posta sağlayıcı olaylarından alınır. Başka kullanıcılar rapor veya arkadaşlık işlemleri sırasında kullanıcı kimliğini ilişkilendirebilir.
@@ -106,6 +108,7 @@ Sağlayıcı veya alt işleyen AB/AEA dışında veri işlerse yeterlilik karar�
 • Oturumlar en fazla 14 gün; doğrulama/sıfırlama belirteçleri 30 dakika geçerlidir.
 • Başarıyla gönderilen e-posta kuyruğu satırları silinir.
 • Profil hesabın ömrü boyunca tutulur; fotoğrafını istediğin zaman kaldırabilirsin. Hesap silindiğinde profil anonimleştirilir, fotoğraf silinir, oturumlar, arkadaşlıklar, engeller ve push abonelikleri kaldırılır.
+• Yaklaşık konumun, sen kaldırana veya hesabını silene kadar tutulur.
 • Kalbini geri çektiğinde notun silinir ve karşılıklı kartlar kapanır. Rahatsızlık bildiren güvenlik yanıtın o kişiye gönderdiğin kalbi kaldırır. Engelleme veya hesap silme iki yöndeki kalpleri ve notları siler. Kalp, bağlı olduğu görüşme kaydı silinirse de silinir. Daha önce görülmüş bir notun kopyalarını geri alamayız.
 • Otomatik silme işi saatlik çalışır. Uygulanan süreler:
   – Kredi hareketi veya rapor bağlantısı olmayan sona ermiş görüşme metadatası ve puanları: ${identity.RETENTION_CALL_DAYS ?? 180} gün.
@@ -120,7 +123,7 @@ Sağlayıcı veya alt işleyen AB/AEA dışında veri işlerse yeterlilik karar�
 Yedeklerdeki silinen veriler tanımlı yedek döngüsü sonunda yok edilmelidir: [YEDEK SAKLAMA SÜRESİ].
 
 9. Otomatik kararlar ve eşleşme
-Eşleşme; dil, ülke, cinsiyet tercihi, engeller, hesap uygunluğu ve kuyruk durumuna göre uygun havuzdan rastgele seçim yapar. Swipe ekranında aynı ölçütlere uyan ve o an hazır olan kişiler listelenir; kimi arayacağına ve gelen aramayı kabul edip etmeyeceğine kullanıcı karar verir. Reddedilen bir kişi aynı kullanıcıyı 24 saat boyunca bu ekrandan yeniden arayamaz; geçilen kartlar sunucuya kaydedilmez. Cinsiyet filtresi yalnız aktif Gold hakkıyla uygulanır. Bu süreç GDPR m.22 anlamında hukuki veya benzer ölçüde önemli etki doğuran bir profil oluşturma amacı taşımaz. Böyle bir etki ortaya çıkarsa insan müdahalesi ve itiraz hakkı ayrıca sağlanmalıdır.
+Eşleşme; dil, ülke, cinsiyet tercihi, seçtiysen mesafe sınırı, engeller, hesap uygunluğu ve kuyruk durumuna göre uygun havuzdan rastgele seçim yapar. Swipe ekranında aynı ölçütlere uyan ve o an hazır olan kişiler listelenir; kimi arayacağına ve gelen aramayı kabul edip etmeyeceğine kullanıcı karar verir. Reddedilen bir kişi aynı kullanıcıyı 24 saat boyunca bu ekrandan yeniden arayamaz; geçilen kartlar sunucuya kaydedilmez. Cinsiyet filtresi yalnız aktif Gold hakkıyla uygulanır. Bu süreç GDPR m.22 anlamında hukuki veya benzer ölçüde önemli etki doğuran bir profil oluşturma amacı taşımaz. Böyle bir etki ortaya çıkarsa insan müdahalesi ve itiraz hakkı ayrıca sağlanmalıdır.
 
 10. Haklarınız
 Koşulları varsa erişim (m.15), düzeltme (m.16), silme (m.17), işlemeyi kısıtlama (m.18), veri taşınabilirliği (m.20), itiraz (m.21), rızayı geleceğe etkili geri çekme ve otomatik kararlara ilişkin haklarınızı kullanabilirsiniz. Talebi ${contact} adresine gönderin. Kimliği doğrulamak için orantılı bilgi istenebilir. Kural olarak bir ay içinde yanıt verilir; karmaşık taleplerde mevzuattaki uzatma ve bilgilendirme uygulanır.

@@ -30,6 +30,8 @@ Aramaya katılan tarayıcı her 10 saniyede heartbeat gönderir. Redis sıralı 
 
 Dil tercihlerinden biri “Tümü” ise diğerinin belirli dili kabul edilir. Profil dili bilgi amaçlıdır; mevcut filtre tek görüşmede seçilen dili ifade eder. İki belirli dil tercihi farklıysa eşleşme yapılmaz. Bölge ve cinsiyet filtreleri karşı tarafın profiline göre çift yönlü kontrol edilir. Cinsiyet filtresinde “Karışık” herkese açıktır; Kadın veya Erkek seçimi yalnız sunucunun doğruladığı aktif Gold üyeliğinde uygulanır. Gold sona erdiğinde kayıtlı özel filtre eşleşmede etkisizleşir.
 
+Mesafe sınırı 5–50 km’dir; “50+ km” sınırsız demektir. İki tarafın sınırlarından küçük olanı geçerlidir ve ikisinin de konumu gerekir. Cihaz konumu iki ondalığa (~1 km) yuvarlanır, yalnız son değer `users` satırında tutulur; hiçbir yanıtta başka kullanıcıya konum veya mesafe dönmez.
+
 Arkadaş listesindeki doğrudan arama, 30 saniyelik sunucu daveti oluşturur. Yalnız aktif arkadaşlar arayabilir; iki hesap da doğrulanmış, kısıtsız ve başka görüşmede değilse alıcı daveti kabul edebilir. Kullanıcı satırları sıralı kilitlenir, kabulden sonra normal `connecting` görüşmesi oluşturulur ve iki doğrulanmış mikrofon yayını gelmeden 120 saniyelik sayaç başlamaz. Reddetme, arayanın iptali ve süre aşımı iki tarafa gerçek zamanlı bildirilir.
 
 ## Görüşme durumları

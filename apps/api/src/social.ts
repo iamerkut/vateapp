@@ -23,10 +23,36 @@ export class Social {
       if (!account?.gold)
         throw new ForbiddenException('Kadın veya Erkek filtresi yalnız Gold üyelerine özeldir.');
     }
+    if (field === 'matching' && value.distance) {
+      // One statement, so a location removed at the same moment cannot leave a limit behind.
+      const saved = await this.db.query(
+        'UPDATE users SET matching=matching||$2::jsonb WHERE id=$1 AND lat IS NOT NULL',
+        [uid, JSON.stringify(value)],
+      );
+      if (!saved.rowCount)
+        throw new BadRequestException('Mesafe seçmek için önce konumunu paylaş.');
+      return this.events.publish([uid]);
+    }
     await this.db.query(`UPDATE users SET ${field}=${field}||$2::jsonb WHERE id=$1`, [
       uid,
       JSON.stringify(value),
     ]);
+    await this.events.publish([uid]);
+  }
+  /** Keeps about one kilometre of precision; null stops sharing and lifts the distance limit. */
+  async locate(uid: string, place: { lat: number; lon: number } | null) {
+    if (place)
+      await this.db.query(
+        `UPDATE users SET lat=round($2::numeric,2),lon=round($3::numeric,2),located_at=now()
+         WHERE id=$1`,
+        [uid, place.lat, place.lon],
+      );
+    else
+      await this.db.query(
+        `UPDATE users SET lat=NULL,lon=NULL,located_at=NULL,matching=matching-'distance'
+         WHERE id=$1`,
+        [uid],
+      );
     await this.events.publish([uid]);
   }
   // null withdraws a heart; an empty introduction is a valid, intentional like.
@@ -298,7 +324,7 @@ export class Social {
     if (u.active_call_id) await this.calls.end(u.active_call_id, uid, 'account_deleted');
     await this.db.tx(async (db) => {
       await db.query(
-        "UPDATE users SET status='deleted',seeking=false,email=$2,password_hash=NULL,profile=$3,preferences='{}',matching='{}',mfa_secret=NULL,mfa_pending_secret=NULL,mfa_enabled=false,referral_code=NULL WHERE id=$1",
+        "UPDATE users SET status='deleted',seeking=false,email=$2,password_hash=NULL,profile=$3,preferences='{}',matching='{}',mfa_secret=NULL,mfa_pending_secret=NULL,mfa_enabled=false,referral_code=NULL,lat=NULL,lon=NULL,located_at=NULL WHERE id=$1",
         [uid, uid + '@deleted.invalid', { name: 'Silinmiş hesap' }],
       );
       await db.query(

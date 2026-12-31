@@ -142,8 +142,35 @@ const catalog: Catalog = {
     'Bu tercih Gold üyeliğinde kullanılabilir.':
       'Diese Einstellung ist mit Gold-Mitgliedschaft verfügbar.',
     'Kiminle merhabalaşalım?': 'Wem sagen wir Hallo?',
-    'Dil, bölge ve cinsiyet tercihini belirle. Uygun kişiler arasından rastgele eşleşirsin.':
-      'Wähle Sprache, Region und Geschlecht. Du wirst zufällig mit einer passenden Person verbunden.',
+    'Tercihlerini seç; uygun kişiler arasından rastgele eşleşirsin.':
+      'Wähle deine Einstellungen; du wirst zufällig mit einer passenden Person verbunden.',
+    'Fark etmez': 'Egal',
+    'Ne kadar yakında?': 'Wie nah?',
+    '50 km ve üzeri, sınır yok': '50 km und mehr, keine Grenze',
+    'Mesafe sınırı yok; uzaktakilerle de eşleşirsin.':
+      'Keine Entfernungsgrenze; auch weiter entfernte Personen passen.',
+    'Yalnız konumunu paylaşan ve en fazla {km} km uzaktaki kişiler.':
+      'Nur Personen, die ihren Standort teilen und höchstens {km} km entfernt sind.',
+    'Konumun paylaşılıyor': 'Dein Standort wird geteilt',
+    'Konumun kapalı': 'Dein Standort ist aus',
+    'Yaklaşık 1 km hassasiyetle saklanır; kimseye gösterilmez.':
+      'Wird auf etwa 1 km genau gespeichert und niemandem gezeigt.',
+    'Kaydederken konum iznin istenir. Yaklaşık konumun kimseye gösterilmez.':
+      'Beim Speichern wirst du um die Standortfreigabe gebeten. Dein ungefährer Standort wird niemandem gezeigt.',
+    'Paylaşırsan yakınındakiler de seninle eşleşebilir. Kimseye gösterilmez.':
+      'Wenn du ihn teilst, können auch Personen in deiner Nähe dich treffen. Er wird niemandem gezeigt.',
+    'Konumun güncellendi.': 'Standort aktualisiert.',
+    Güncelle: 'Aktualisieren',
+    'Konumumu paylaş': 'Standort teilen',
+    'Konumumu kaldır': 'Standort entfernen',
+    'Konumun silindi.': 'Standort gelöscht.',
+    'Tercihler iki taraf için de uygulanır; geniş seçimler daha fazla eşleşme sunar.':
+      'Die Einstellungen gelten für beide Seiten; eine breitere Auswahl bringt mehr Matches.',
+    'Bu cihaz konum bilgisini desteklemiyor.': 'Dieses Gerät unterstützt keine Standortbestimmung.',
+    'Konum izni kapalı. Cihazının veya tarayıcının ayarlarından Vateapp için aç.':
+      'Die Standortfreigabe ist aus. Aktiviere sie für Vateapp in den Geräte- oder Browsereinstellungen.',
+    'Konumun alınamadı. Konum servisinin açık olduğunu kontrol edip tekrar dene.':
+      'Dein Standort konnte nicht ermittelt werden. Prüfe, ob die Ortungsdienste an sind, und versuche es erneut.',
     'Filtreleri sıfırla': 'Filter zurücksetzen',
     'Eşleşme tercihleri kaydedildi.': 'Match-Einstellungen gespeichert.',
     'Konuşma dili': 'Gesprächssprache',
@@ -154,8 +181,6 @@ const catalog: Catalog = {
     Bölge: 'Region',
     'Cinsiyet tercihi': 'Geschlechtspräferenz',
     Karışık: 'Gemischt',
-    'Tercihler iki taraf için de uygulanır. Karışık seçim daha fazla eşleşme sunar.':
-      'Die Einstellungen gelten für beide Seiten. Gemischt bringt mehr Matches.',
     'Kadın veya Erkek filtresi Gold üyelerine özeldir.':
       'Der Filter Frau oder Mann ist Gold-Mitgliedern vorbehalten.',
     'Gold’u incele': 'Gold ansehen',
@@ -338,8 +363,35 @@ const catalog: Catalog = {
     'Görüşme, sen bitirene kadar devam etsin.': 'Keep the call going until you end it.',
     'Bu tercih Gold üyeliğinde kullanılabilir.': 'This setting is available with Gold.',
     'Kiminle merhabalaşalım?': 'Who should we say hi to?',
-    'Dil, bölge ve cinsiyet tercihini belirle. Uygun kişiler arasından rastgele eşleşirsin.':
-      'Choose a language, region and gender. You’ll be matched at random with someone who fits your preferences.',
+    'Tercihlerini seç; uygun kişiler arasından rastgele eşleşirsin.':
+      'Choose your preferences; you’re matched at random with someone who fits.',
+    'Fark etmez': 'Any',
+    'Ne kadar yakında?': 'How close?',
+    '50 km ve üzeri, sınır yok': '50 km and beyond, no limit',
+    'Mesafe sınırı yok; uzaktakilerle de eşleşirsin.':
+      'No distance limit; people farther away match too.',
+    'Yalnız konumunu paylaşan ve en fazla {km} km uzaktaki kişiler.':
+      'Only people who share their location and are at most {km} km away.',
+    'Konumun paylaşılıyor': 'Your location is shared',
+    'Konumun kapalı': 'Your location is off',
+    'Yaklaşık 1 km hassasiyetle saklanır; kimseye gösterilmez.':
+      'Stored to about 1 km; never shown to anyone.',
+    'Kaydederken konum iznin istenir. Yaklaşık konumun kimseye gösterilmez.':
+      'Saving asks for location access. Your approximate location is never shown to anyone.',
+    'Paylaşırsan yakınındakiler de seninle eşleşebilir. Kimseye gösterilmez.':
+      'Share it so people near you can match with you too. Never shown to anyone.',
+    'Konumun güncellendi.': 'Location updated.',
+    Güncelle: 'Update',
+    'Konumumu paylaş': 'Share my location',
+    'Konumumu kaldır': 'Remove my location',
+    'Konumun silindi.': 'Location deleted.',
+    'Tercihler iki taraf için de uygulanır; geniş seçimler daha fazla eşleşme sunar.':
+      'Preferences apply to both sides; broader choices bring more matches.',
+    'Bu cihaz konum bilgisini desteklemiyor.': 'This device doesn’t support location.',
+    'Konum izni kapalı. Cihazının veya tarayıcının ayarlarından Vateapp için aç.':
+      'Location access is off. Turn it on for Vateapp in your device or browser settings.',
+    'Konumun alınamadı. Konum servisinin açık olduğunu kontrol edip tekrar dene.':
+      'Couldn’t get your location. Check that location services are on and try again.',
     'Filtreleri sıfırla': 'Reset filters',
     'Eşleşme tercihleri kaydedildi.': 'Match preferences saved.',
     'Konuşma dili': 'Spoken language',
@@ -350,8 +402,6 @@ const catalog: Catalog = {
     Bölge: 'Region',
     'Cinsiyet tercihi': 'Gender preference',
     Karışık: 'Mixed',
-    'Tercihler iki taraf için de uygulanır. Karışık seçim daha fazla eşleşme sunar.':
-      'Preferences apply to both sides. Mixed gives you more matches.',
     'Kadın veya Erkek filtresi Gold üyelerine özeldir.':
       'The Female or Male filter is exclusive to Gold members.',
     'Gold’u incele': 'Explore Gold',

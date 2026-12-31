@@ -12,6 +12,7 @@ import {
 import { useApp } from '../state/AppContext';
 import { api } from '../api';
 import { endSearch, startSearch } from '../matching';
+import { refreshLocation } from '../location';
 import { playSound } from '../sound';
 import { Button } from '../components/ui';
 import { Resonance } from '../components/Resonance';
@@ -23,6 +24,7 @@ function filters({ matching, gold }: AppData) {
   return [
     matching.language === 'Tümü' ? t('Tüm diller') : t(matching.language),
     matching.country === 'Tümü' ? t('Tüm bölgeler') : t(matching.country),
+    ...(matching.distance ? [t('{km} km içinde', { km: matching.distance })] : []),
     ...(gold && matching.gender !== 'Karışık' ? [t(matching.gender)] : []),
   ].join(' · ');
 }
@@ -119,6 +121,7 @@ export function Matching() {
   const [waiting, setWaiting] = useState(false);
   const stopping = useRef(false);
   const search = useRef('');
+  useEffect(() => void refreshLocation(state.data.locatedAt), []);
   useEffect(() => {
     let active = true;
     let running = false;

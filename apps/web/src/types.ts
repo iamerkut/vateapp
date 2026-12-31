@@ -70,6 +70,8 @@ export interface MatchPreferences {
   language: string;
   country: string;
   gender: 'Karışık' | 'Kadın' | 'Erkek';
+  /** Kilometres; missing or null means no limit. */
+  distance?: number | null;
 }
 export interface FriendRequest {
   id: string;
@@ -105,6 +107,8 @@ export interface AppData {
   profile: Profile;
   preferences: Preferences;
   matching: MatchPreferences;
+  /** When the approximate location was last shared; null while it is off. */
+  locatedAt?: string | null;
   credits: number;
   gold: boolean;
   goldStatus: 'active' | 'trialing' | null;

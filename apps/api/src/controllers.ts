@@ -533,10 +533,23 @@ export class AppController {
           language: z.enum(['Tümü', 'Türkçe', 'Almanca', 'İngilizce']),
           country: z.enum(['Tümü', 'Türkiye', 'Almanya']),
           gender: z.enum(['Karışık', 'Kadın', 'Erkek']),
+          // Kilometres; null means no limit. Older app versions do not send it.
+          distance: z.number().int().min(5).max(50).multipleOf(5).nullable().optional(),
         }),
         b,
       ),
     );
+  }
+  @Put('location') async locate(@Req() r: any, @Body() b: unknown) {
+    // Also slows down anyone probing distances by moving their own location around.
+    await limit(this.cache, 'location:' + r.user.id, 12, 3600, 'Çok fazla deneme. Biraz bekle.');
+    return this.social.locate(
+      r.user.id,
+      parse(z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }), b),
+    );
+  }
+  @Delete('location') unlocate(@Req() r: any) {
+    return this.social.locate(r.user.id, null);
   }
   @Post('friends/:id/request') async request(@Req() r: any, @Param('id') target: string) {
     await limit(this.cache, 'friend:' + r.user.id, 30, 3600, 'Çok fazla istek. Biraz bekle.');

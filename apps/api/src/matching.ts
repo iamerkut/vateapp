@@ -4,6 +4,23 @@ import { Db, goldSQL } from './db.js';
 import { Cache, Events } from './redis.js';
 import { Calls } from './calls.js';
 import { Media } from './media.js';
+const RADIANS = Math.PI / 180;
+/** Kilometres between two shared (rounded) locations, or null when either one is missing. */
+export function kilometres(a: any, b: any) {
+  if (a.lat == null || b.lat == null) return null;
+  const [lat1, lat2] = [a.lat * RADIANS, b.lat * RADIANS];
+  const h =
+    Math.sin((lat2 - lat1) / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(((b.lon - a.lon) * RADIANS) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+/** Both limits apply; with a limit on either side, someone without a location cannot match. */
+function near(a: any, b: any) {
+  const limits = [a.matching.distance, b.matching.distance].filter(Boolean);
+  if (!limits.length) return true;
+  const km = kilometres(a, b);
+  return km !== null && km <= Math.min(...limits);
+}
 export function compatible(a: any, b: any) {
   const x = a.matching,
     y = b.matching,
@@ -18,7 +35,8 @@ export function compatible(a: any, b: any) {
     (x.country === 'Tümü' || x.country === b.profile.country) &&
     (y.country === 'Tümü' || y.country === a.profile.country) &&
     (xGender === 'Karışık' || xGender === b.profile.gender) &&
-    (yGender === 'Karışık' || yGender === a.profile.gender)
+    (yGender === 'Karışık' || yGender === a.profile.gender) &&
+    near(a, b)
   );
 }
 @Injectable()

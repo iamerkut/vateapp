@@ -18,6 +18,8 @@ console.log('Simulator: ' + phone.name);
 mkdirSync('out', { recursive: true });
 simctl('bootstatus', phone.udid, '-b');
 simctl('privacy', phone.udid, 'grant', 'microphone', id);
+simctl('privacy', phone.udid, 'grant', 'location', id);
+simctl('location', phone.udid, 'set', '52.52,13.40');
 simctl('install', phone.udid, app);
 simctl('launch', phone.udid, id);
 await sleep(12000);
@@ -38,6 +40,9 @@ writeFileSync(
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     result.microphone = stream.getAudioTracks()[0].readyState;
   } catch (e) { result.microphone = e.name + ': ' + e.message; }
+  // Informational: the web view may still show its own question here.
+  result.location = await new Promise((done) =>
+    navigator.geolocation.getCurrentPosition(() => done('ok'), (e) => done(e.code + ': ' + e.message), { timeout: 8000 }));
   console.log('VATE_CHECK ' + JSON.stringify(result));
   </script>`,
 );

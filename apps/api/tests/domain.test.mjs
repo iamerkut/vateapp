@@ -96,6 +96,9 @@ before(async () => {
   await pg.exec(
     await readFile(new URL('../migrations/022_friend_request_pause.sql', import.meta.url), 'utf8'),
   );
+  await pg.exec(
+    await readFile(new URL('../migrations/023_match_distance.sql', import.meta.url), 'utf8'),
+  );
   db = { ...wrap(pg), tx: (fn) => pg.transaction((t) => fn(wrap(t))) };
 });
 beforeEach(async () => {
@@ -828,6 +831,38 @@ test('matching preferences respect language, region and bilateral Gold gender fi
     compatible(x, { ...y, gold: false, matching: { ...y.matching, gender: 'Kadın' } }),
     true,
   );
+});
+test('a distance limit applies to both sides and needs both locations', async () => {
+  const open = { language: 'Tümü', country: 'Tümü', gender: 'Karışık' };
+  const at = (lat, lon, distance) => ({
+    matching: { ...open, distance },
+    profile: { country: 'Almanya', language: 'Türkçe' },
+    lat,
+    lon,
+  });
+  // Berlin centre to Potsdam is about 27 km.
+  const berlin = (km) => at('52.52', '13.40', km);
+  const potsdam = (km) => at('52.40', '13.06', km);
+  const nowhere = at(null, null, null);
+  assert.equal(compatible(berlin(null), potsdam(null)), true);
+  assert.equal(compatible(berlin(30), potsdam(null)), true);
+  assert.equal(compatible(berlin(25), potsdam(null)), false);
+  assert.equal(compatible(berlin(50), potsdam(10)), false, 'the stricter side decides');
+  assert.equal(compatible(berlin(50), nowhere), false);
+  assert.equal(compatible(nowhere, potsdam(50)), false);
+  assert.equal(compatible(berlin(null), nowhere), true);
+
+  const service = new Social(db, events, {}, {}, {});
+  await assert.rejects(service.patch(a, 'matching', { distance: 20 }), /önce konumunu paylaş/);
+  await service.locate(a, { lat: 52.516274, lon: 13.377704 });
+  await service.patch(a, 'matching', { distance: 20 });
+  let saved = await row('SELECT lat,lon,matching FROM users WHERE id=$1', [a]);
+  assert.deepEqual([Number(saved.lat), Number(saved.lon)], [52.52, 13.38], 'only a rounded place');
+  assert.equal(saved.matching.distance, 20);
+  await service.locate(a, null);
+  saved = await row('SELECT lat,lon,located_at,matching FROM users WHERE id=$1', [a]);
+  assert.deepEqual([saved.lat, saved.lon, saved.located_at], [null, null, null]);
+  assert.equal('distance' in saved.matching, false);
 });
 test('targeted gender preference requires active Gold', async () => {
   const service = new Social(db, events, {}, {}, { friendRequest: async () => {} });

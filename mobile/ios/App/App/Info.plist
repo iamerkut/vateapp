@@ -30,6 +30,10 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Profil fotoğrafı çekmek için kamera kullanılır.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Seçtiğin mesafedeki kişilerle eşleşmen için yaklaşık konumun kullanılır.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Eşleştiğin kişiyle sesli konuşman için mikrofon kullanılır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

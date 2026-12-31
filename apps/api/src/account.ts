@@ -10,6 +10,7 @@ export class Account {
     const q = async (sql: string) => (await this.db.query(sql, [uid])).rows;
     const [user] = await q(
       `SELECT id,email,email_verified,role,status,credits,profile,preferences,matching,
+              lat::float,lon::float,located_at,
               created_at,terms_accepted_at,gold_trial_used_at,mfa_enabled
        FROM users WHERE id=$1 AND status<>'deleted'`,
     );
@@ -40,6 +41,9 @@ export class Account {
         : null,
       preferences: user.preferences,
       matchingPreferences: user.matching,
+      approximateLocation: user.located_at
+        ? { latitude: user.lat, longitude: user.lon, updatedAt: user.located_at }
+        : null,
       wallet: {
         credits: user.credits,
         ledger: await q(

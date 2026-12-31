@@ -376,12 +376,19 @@ try {
       assert.equal(requests.filter((r) => r.path === '/api/profile').length, 0);
     }
     if (label === 'Eşleşme tercihleri') {
-      const gender = [...d.querySelectorAll('label')].find((item) =>
-        item.textContent.includes('Cinsiyet tercihi'),
-      );
-      assert.ok(gender);
-      assert.equal(gender.querySelector('option[value="Kadın"]').disabled, true);
-      assert.equal(gender.querySelector('option[value="Erkek"]').disabled, true);
+      const gender = (value) => d.querySelector(`input[name="gender"][value="${value}"]`);
+      assert.equal(gender('Karışık').checked, true);
+      assert.equal(gender('Kadın').disabled, true);
+      assert.equal(gender('Erkek').disabled, true);
+      // 50+ km is the resting position; a limit asks for the location before saving.
+      const slider = d.querySelector('#distance');
+      assert.equal(d.querySelector('output').textContent, '50+ km');
+      Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(slider, '20');
+      slider.dispatchEvent(new w.Event('input', { bubbles: true }));
+      await waitFor(() => d.querySelector('output').textContent === '20 km');
+      await click('Tercihleri kaydet');
+      await waitFor(() => !!d.querySelector('.distance-error'));
+      assert.equal(requests.filter((r) => r.path === '/api/matching-preferences').length, 0);
     }
   }
   await menu('Çıkış yap');

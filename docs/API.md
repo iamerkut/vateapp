@@ -33,7 +33,9 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `DELETE /profile/avatar`         | Profil fotoğrafını kaldır                                                                        |
 | `GET /avatars/:version`          | JPEG; yalnız sahibi, arkadaşları ve karşılıklı beğeniler                                         |
 | `PATCH /preferences`             | Tema, bildirim, hareket, sesler, Gold otomatik uzatma                                            |
-| `PATCH /matching-preferences`    | `{language,country,gender}`; Kadın/Erkek filtresi Gold gerektirir                                |
+| `PATCH /matching-preferences`    | `{language,country,gender,distance?}`; Kadın/Erkek Gold, km sınırı konum gerektirir              |
+| `PUT /location`                  | `{lat,lon}`; ~1 km’ye yuvarlanmış konumu paylaş/yenile (saatte 12)                               |
+| `DELETE /location`               | Konumu sil, mesafe sınırını kaldır                                                               |
 | `POST /friends/:id/request`      | Önceden görüşülen kişiye istek; reddedilirse 30 gün yinelenemez                                  |
 | `POST /friends/:id/call`         | Arkadaşa 30 saniyelik sesli arama daveti gönder                                                  |
 | `POST /swipe`                    | Swipe ekranını aç/yenile (10 sn’de bir): beni hazır say, hazır ve uygun kişileri döndür          |

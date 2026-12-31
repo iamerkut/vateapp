@@ -16,6 +16,7 @@ import { ReportDialog } from '../components/ReportDialog';
 import { Photo } from '../components/Photo';
 import { Ghosts } from '../components/Ghosts';
 import { localeTag, t } from '../i18n';
+import { refreshLocation } from '../location';
 import { playSound } from '../sound';
 import { useApp } from '../state/AppContext';
 import type { Person } from '../types';
@@ -112,6 +113,7 @@ export function Swipe() {
     }
   }, []);
 
+  useEffect(() => void refreshLocation(state.data.locatedAt), []);
   useEffect(() => {
     alive.current = true;
     const leave = () => void api('/swipe', 'DELETE').catch(() => {});
