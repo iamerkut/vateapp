@@ -108,6 +108,9 @@
   align-items: center;
   gap: 5px;
 }
+.swipe-age {
+  font-weight: 500;
+}
 .swipe-bio {
   max-width: 100%;
   font-size: 15px;

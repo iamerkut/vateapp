@@ -1,3 +1,4 @@
+import { MINIMUM_AGE, UNDERAGE } from './age.js';
 import { Injectable, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Db, user, type SQL } from './db.js';
@@ -23,14 +24,22 @@ export class Social {
       if (!account?.gold)
         throw new ForbiddenException('Kadın veya Erkek filtresi yalnız Gold üyelerine özeldir.');
     }
-    if (field === 'matching' && value.distance) {
-      // One statement, so a location removed at the same moment cannot leave a limit behind.
+    const ages = value.ageMin || value.ageMax;
+    if (field === 'matching' && (value.distance || ages)) {
+      // One statement, so a location or year removed at the same moment cannot leave a limit behind.
       const saved = await this.db.query(
-        'UPDATE users SET matching=matching||$2::jsonb WHERE id=$1 AND lat IS NOT NULL',
-        [uid, JSON.stringify(value)],
+        `UPDATE users SET matching=matching||$2::jsonb
+         WHERE id=$1 AND (NOT $3 OR lat IS NOT NULL) AND (NOT $4 OR birth_year IS NOT NULL)`,
+        [uid, JSON.stringify(value), !!value.distance, !!ages],
       );
-      if (!saved.rowCount)
-        throw new BadRequestException('Mesafe seçmek için önce konumunu paylaş.');
+      if (!saved.rowCount) {
+        const account = await user(this.db, uid);
+        throw new BadRequestException(
+          value.distance && account?.lat == null
+            ? 'Mesafe seçmek için önce konumunu paylaş.'
+            : 'Yaş aralığı için önce doğum yılını seç.',
+        );
+      }
       return this.events.publish([uid]);
     }
     await this.db.query(`UPDATE users SET ${field}=${field}||$2::jsonb WHERE id=$1`, [
@@ -53,6 +62,18 @@ export class Social {
          WHERE id=$1`,
         [uid],
       );
+    await this.events.publish([uid]);
+  }
+  /** Null removes the year and lifts the person's own age range. */
+  async setBirthYear(uid: string, year: number | null) {
+    if (year && new Date().getUTCFullYear() - year < MINIMUM_AGE)
+      throw new ForbiddenException(UNDERAGE);
+    await this.db.query(
+      `UPDATE users SET birth_year=$2::int,
+         matching=CASE WHEN $2::int IS NULL THEN matching-'ageMin'-'ageMax' ELSE matching END
+       WHERE id=$1`,
+      [uid, year],
+    );
     await this.events.publish([uid]);
   }
   // null withdraws a heart; an empty introduction is a valid, intentional like.
@@ -324,7 +345,7 @@ export class Social {
     if (u.active_call_id) await this.calls.end(u.active_call_id, uid, 'account_deleted');
     await this.db.tx(async (db) => {
       await db.query(
-        "UPDATE users SET status='deleted',seeking=false,email=$2,password_hash=NULL,profile=$3,preferences='{}',matching='{}',mfa_secret=NULL,mfa_pending_secret=NULL,mfa_enabled=false,referral_code=NULL,lat=NULL,lon=NULL,located_at=NULL WHERE id=$1",
+        "UPDATE users SET status='deleted',seeking=false,email=$2,password_hash=NULL,profile=$3,preferences='{}',matching='{}',mfa_secret=NULL,mfa_pending_secret=NULL,mfa_enabled=false,referral_code=NULL,lat=NULL,lon=NULL,located_at=NULL,birth_year=NULL WHERE id=$1",
         [uid, uid + '@deleted.invalid', { name: 'Silinmiş hesap' }],
       );
       await db.query(

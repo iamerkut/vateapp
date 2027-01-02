@@ -48,7 +48,9 @@ async function user(name, geolocation, colorScheme) {
 }
 const slide = async (page, km) => {
   await page.locator('#distance').fill(String(km));
-  await page.locator('output', { hasText: km > 50 ? '50+ km' : km + ' km' }).waitFor();
+  await page
+    .locator('.match-distance output', { hasText: km > 50 ? '50+ km' : km + ' km' })
+    .waitFor();
 };
 const save = (page) => page.getByRole('button', { name: 'Tercihleri kaydet' }).click();
 const names = async (who) =>
@@ -108,7 +110,7 @@ try {
   await slide(mert.page, 10);
   await mert.page.getByRole('button', { name: 'Konumumu kaldır' }).click();
   await mert.page.getByText('Konumun kapalı').waitFor();
-  assert.equal(await mert.page.locator('output').textContent(), '50+ km');
+  assert.equal(await mert.page.locator('.match-distance output').textContent(), '50+ km');
 
   for (const width of [320, 390, 768, 1280]) {
     await ada.page.setViewportSize({ width, height: 844 });

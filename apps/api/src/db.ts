@@ -1,3 +1,4 @@
+import { shownAge } from './age.js';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
 import { settings } from './config.js';
@@ -46,9 +47,14 @@ export async function user(db: SQL, id: string, lock = false) {
     )
   ).rows[0];
 }
-/** The short text about someone, only when they chose to show it. */
-export const shownBio = (u: any): string =>
-  u.status !== 'deleted' && u.profile.showBio === true ? (u.profile.bio || '').trim() : '';
+/** What only a live contact (Swipe card, invitation, call) shows about someone. */
+export const cardDetails = (u: any) => ({
+  bio:
+    u.status !== 'deleted' && u.profile.showBio === true
+      ? ((u.profile.bio || '').trim() as string)
+      : '',
+  age: shownAge(u.birth_year),
+});
 export function person(u: any, own = false) {
   return {
     id: u.id,

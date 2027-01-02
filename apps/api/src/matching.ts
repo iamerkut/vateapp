@@ -4,6 +4,7 @@ import { Db, goldSQL } from './db.js';
 import { Cache, Events } from './redis.js';
 import { Calls } from './calls.js';
 import { Media } from './media.js';
+import { shownAge } from './age.js';
 const RADIANS = Math.PI / 180;
 /** Kilometres between two shared (rounded) locations, or null when either one is missing. */
 export function kilometres(a: any, b: any) {
@@ -21,6 +22,12 @@ function near(a: any, b: any) {
   const km = kilometres(a, b);
   return km !== null && km <= Math.min(...limits);
 }
+/** With an age range, someone who has not added their age cannot match. */
+function inAgeRange({ ageMin, ageMax }: any, other: any) {
+  if (!ageMin && !ageMax) return true;
+  const age = shownAge(other.birth_year);
+  return age !== null && age >= (ageMin ?? 0) && age <= (ageMax ?? Infinity);
+}
 export function compatible(a: any, b: any) {
   const x = a.matching,
     y = b.matching,
@@ -36,6 +43,8 @@ export function compatible(a: any, b: any) {
     (y.country === 'Tümü' || y.country === a.profile.country) &&
     (xGender === 'Karışık' || xGender === b.profile.gender) &&
     (yGender === 'Karışık' || yGender === a.profile.gender) &&
+    inAgeRange(x, b) &&
+    inAgeRange(y, a) &&
     near(a, b)
   );
 }

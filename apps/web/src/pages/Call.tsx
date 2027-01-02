@@ -135,6 +135,7 @@ function CallRoom({ call }: { call: CallSession }) {
           />
           <h1 id="room-name" dir="auto">
             {person.name}
+            {person.age && `, ${person.age}`}
           </h1>
           <div className="room-meta flex flex-wrap items-center justify-center">
             {person.gold && (

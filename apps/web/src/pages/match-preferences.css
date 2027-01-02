@@ -184,6 +184,88 @@
   background: var(--blossom);
   color: var(--rose-ink);
 }
+.age-group legend output {
+  margin-left: auto;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.age-group > p {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.age-group .field {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.age-group .age-error {
+  margin-top: 10px;
+  color: var(--danger);
+}
+/* Two native sliders on one track; only their thumbs take the pointer. */
+.age-slider {
+  position: relative;
+  height: 44px;
+}
+.age-slider::before {
+  content: '';
+  position: absolute;
+  inset: 18px 0;
+  border-radius: 4px;
+  background: var(--line);
+}
+.age-slider::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  height: 8px;
+  left: calc(13px + var(--from) * (100% - 26px));
+  right: calc(13px + (1 - var(--to)) * (100% - 26px));
+  background: var(--brand);
+}
+.age-slider input {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+.age-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 1px 6px #0006;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.age-slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 1px 6px #0006;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.age-slider input:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
 .match-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -445,7 +445,10 @@ export default function App() {
             <div className="profile-intro">
               <Avatar person={state.callInvite.person} size="lg" />
               <div>
-                <strong>{state.callInvite.person.name}</strong>
+                <strong>
+                  {state.callInvite.person.name}
+                  {state.callInvite.person.age && `, ${state.callInvite.person.age}`}
+                </strong>
                 <p className="subtle">
                   {state.callInvite.direction === 'incoming'
                     ? t('Sesli görüşme davetini kabul etmek ister misin?')

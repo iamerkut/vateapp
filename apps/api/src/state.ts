@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Db, user, person, shownBio, goldSQL } from './db.js';
+import { Db, user, person, cardDetails, goldSQL } from './db.js';
 import { Cache } from './redis.js';
 import { avatarVisibleSQL } from './avatars.js';
 import { vateHour } from './vate-hour.js';
@@ -23,10 +23,10 @@ export class State {
       )
     ).rows;
     const map = new Map(peers.map((p) => [p.id, person(p)]));
-    // The text about someone belongs to a live contact, not to history or friend lists.
-    const withBio = (id: string) => ({
+    // Age and the text about someone belong to a live contact, not to history or friend lists.
+    const onCard = (id: string) => ({
       ...map.get(id)!,
-      bio: shownBio(peers.find((p) => p.id === id)),
+      ...cardDetails(peers.find((p) => p.id === id)),
     });
     const [
       friends,
@@ -119,8 +119,11 @@ export class State {
         country: u.matching.country,
         gender: u.gold ? u.matching.gender || 'Karışık' : 'Karışık',
         distance: u.matching.distance ?? null,
+        ageMin: u.matching.ageMin ?? null,
+        ageMax: u.matching.ageMax ?? null,
       },
       locatedAt: u.located_at,
+      birthYear: u.birth_year,
       credits: u.credits,
       gold: !!u.gold,
       goldStatus: subscription?.status || null,
@@ -187,7 +190,7 @@ export class State {
         call && call.state !== 'ended'
           ? {
               id: call.id,
-              person: withBio(call.member_a === uid ? call.member_b : call.member_a),
+              person: onCard(call.member_a === uid ? call.member_b : call.member_a),
               status: call.state,
               startedAt: call.started_at ? new Date(call.started_at).getTime() : 0,
               expiresAt: call.expires_at ? new Date(call.expires_at).getTime() : 0,
@@ -200,7 +203,7 @@ export class State {
             id: invite.id,
             kind: invite.kind,
             direction: invite.to_id === uid ? 'incoming' : 'outgoing',
-            person: withBio(invite.from_id === uid ? invite.to_id : invite.from_id),
+            person: onCard(invite.from_id === uid ? invite.to_id : invite.from_id),
             expiresAt: new Date(invite.expires_at).getTime(),
           }
         : null,

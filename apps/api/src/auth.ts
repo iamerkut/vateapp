@@ -29,7 +29,7 @@ import {
   sealSecret,
   verifyTotp,
 } from './totp.js';
-import { ageOn, MINIMUM_AGE } from './age.js';
+import { ageOn, MINIMUM_AGE, UNDERAGE } from './age.js';
 import { recordReferral } from './referrals.js';
 import { mailLocale, mails, queueMail } from './mail.js';
 import type { Locale } from './i18n.js';
@@ -38,12 +38,13 @@ export type SignupDetails = {
   name: string;
   gender: string;
   birthDate: string;
+  /** Sent by versions that tell people their birth year is stored; older ones promise not to. */
+  keepBirthYear?: boolean;
   referralCode?: string;
   language?: string;
   country?: string;
   locale?: Locale;
 };
-const UNDERAGE = 'Vateapp yalnız 18 yaş ve üzeri kişiler içindir.';
 const scrypt = promisify(scryptCb);
 let dummyHash: Promise<string> | undefined;
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -132,14 +133,14 @@ export class AuthService {
   }
   private async insertUser(
     db: SQL,
-    input: Omit<SignupDetails, 'birthDate'> & { email: string },
+    input: SignupDetails & { email: string },
     passwordHash: string | null,
     verified: boolean,
   ) {
     const id = randomUUID();
     try {
       await db.query(
-        'INSERT INTO users(id,email,password_hash,profile,adult_confirmed_at,email_verified,terms_version) VALUES($1,$2,$3,$4,now(),$5,$6)',
+        'INSERT INTO users(id,email,password_hash,profile,adult_confirmed_at,email_verified,terms_version,birth_year) VALUES($1,$2,$3,$4,now(),$5,$6,$7)',
         [
           id,
           input.email.toLowerCase(),
@@ -155,6 +156,7 @@ export class AuthService {
           },
           verified,
           LEGAL_VERSION,
+          input.keepBirthYear ? Number(input.birthDate.slice(0, 4)) : null,
         ],
       );
     } catch (e: any) {

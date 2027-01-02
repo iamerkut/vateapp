@@ -111,6 +111,23 @@
   background: var(--success-bg);
   color: var(--success);
 }
+.age-note {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.age-note > button:first-child {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: var(--card-inset);
+  text-align: left;
+  background: none;
+  border: 0;
+}
+.age-note .note-emblem,
 .matching-note .note-emblem {
   color: var(--brand);
   background: var(--tint);

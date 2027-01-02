@@ -42,6 +42,8 @@ export interface Person {
   avatar?: string | null;
   /** Shown text about them; set only in the Swipe deck, call invitations and calls. */
   bio?: string;
+  /** Shown together with the text; null when they have not added it. */
+  age?: number | null;
   /** Card photo; set only in the Swipe deck. */
   photo?: string | null;
   presence?: 'online' | 'busy' | 'offline';
@@ -71,6 +73,8 @@ export interface Preferences {
   onboarded?: boolean;
   /** Daily reminder before the Vate hour; only sent when switched on. */
   vateHour?: boolean;
+  /** The home screen no longer asks for the birth year. */
+  ageAsked?: boolean;
 }
 export interface MatchPreferences {
   language: string;
@@ -78,6 +82,9 @@ export interface MatchPreferences {
   gender: 'Karışık' | 'Kadın' | 'Erkek';
   /** Kilometres; missing or null means no limit. */
   distance?: number | null;
+  /** Null means open-ended; both null means any age. */
+  ageMin?: number | null;
+  ageMax?: number | null;
 }
 export interface FriendRequest {
   id: string;
@@ -115,6 +122,8 @@ export interface AppData {
   matching: MatchPreferences;
   /** When the approximate location was last shared; null while it is off. */
   locatedAt?: string | null;
+  /** Own birth year; null until added. */
+  birthYear?: number | null;
   credits: number;
   gold: boolean;
   goldStatus: 'active' | 'trialing' | null;

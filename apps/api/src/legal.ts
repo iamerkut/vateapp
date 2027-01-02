@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = '2027-01-02-draft.10';
+export const LEGAL_VERSION = '2027-01-02-draft.11';
 
 type LegalIdentity = {
   GOLD_TRIAL_DAYS?: number;
@@ -71,8 +71,9 @@ ${controller}
 Bu politika Vateapp web uygulamasını, hesap işlemlerini, rastgele eşleşmeyi, arkadaş aramalarını, sesli görüşme altyapısını, kredi/Gold işlemlerini, destek ve güvenlik süreçlerini kapsar. Veriler hukuka uygunluk, amaçla sınırlılık, veri minimizasyonu, doğruluk, saklama sınırlaması, bütünlük ve gizlilik ilkeleriyle işlenir.
 
 3. İşlediğimiz veri kategorileri
-• Hesap verileri: e-posta, parola özeti, doğrulama ve oturum kayıtları, 18+ beyanı ve kontrol zamanı (kayıtta girilen doğum tarihi yalnız yaşı hesaplamak için kullanılır, saklanmaz; 18 yaş altı denemede e-posta adresinin özeti 30 gün tutulur), koşul kabul zamanı.
+• Hesap verileri: e-posta, parola özeti, doğrulama ve oturum kayıtları, 18+ beyanı ve kontrol zamanı (kayıtta girilen doğum tarihinin gün ve ayı yalnız yaşı hesaplamak için kullanılır, saklanmaz; 18 yaş altı denemede e-posta adresinin özeti 30 gün tutulur), koşul kabul zamanı.
 • Profil ve tercih verileri: görünen ad, ülke/şehir, dil, cinsiyet beyanı, biyografi, isteğe bağlı profil fotoğrafı, görünürlük, eşleşme ve bildirim tercihleri. Fotoğrafın arkadaşlarına, karşılıklı beğenide ve kapatmadıysan sen hazırken Swipe kartında diğer kullanıcılara gösterilir; bu görünürlüğü profilinden istediğin an değiştirebilirsin. Fotoğrafın rastgele eşleşmede gösterilmez; yetkili yöneticiler güvenlik incelemesi için görebilir ve kaldırabilir. Swipe ekranını açtığında veya eşleşme ararken, tercihleri uyan ve o an hazır olan kullanıcılar kartında görünen adını, dilini, değerlendirme ortalamanı, Gold durumunu ve izin verdiysen bölgeni ve “Hakkında” yazını görür; ekrandan çıkınca kartın kısa süre içinde kalkar.
+• Doğum yılı (isteğe bağlı): kayıtta bu bilgilendirmeyle girdiğin veya sonradan eklediğin doğum yılın saklanır. Diğer kullanıcılara yıl değil, yıldan hesaplanan yaklaşık yaşın Swipe kartında, arama davetinde ve görüşmede gösterilir; yaş aralığı seçenlerle eşleşme için kullanılır. Profilinden istediğin an kaldırabilirsin.
 • Yaklaşık konum (isteğe bağlı): yalnız konumunu paylaşırsan cihazının konumu yaklaşık 1 km’ye yuvarlanarak saklanır ve yalnız mesafe tercihine göre eşleşme için kullanılır. Yalnız son konum tutulur, konum geçmişi oluşturulmaz. Paylaşım açıkken, izin verdiysen, eşleşme veya Swipe ekranını açtığında yenilenir. Diğer kullanıcılara konumun ya da aranızdaki mesafe gösterilmez; mesafe sınırı koyan biriyle eşleşmen o sınırın içinde olduğunu belli eder.
 • Sosyal veriler: arkadaşlıklar, istekler, engeller, doğrudan arama davetleri, tepkiler, gönderilen kalpler ve isteğe bağlı özel kart notları. Kalbin ve notun diğer kişiye yalnızca karşılıklı beğenide gösterilir. “Hakkında” yazın yalnız profilindeki “Hakkında yazımı göster” ayarı açıksa, Swipe kartında, arama davetinde ve görüşme sırasında diğer kişiye gösterilir; ayarı istediğin an kapatabilirsin. Hakkında bildirim yapılırsa yetkili yöneticiler gösterdiğin yazıyı inceleyebilir. Kalp gönderirken kopyaladığın not ayrı kaydedilir. Notlara hassas bilgi ekleme.
 • Görüşme metadatası: katılımcılar, başlangıç/bitiş zamanı, süre, uzatma ve teknik durum. Vateapp uygulama katmanı ses kaydı yapmaz ve konuşma içeriğini saklamaz. Gerçek medya sağlayıcısının geçici teknik işlemleri kendi sözleşmesine tabidir.
@@ -93,7 +94,7 @@ Ses, cinsiyet veya başka bir veri kimlik doğrulama amacıyla biyometrik şablo
 • İsteğe bağlı Web Push (arama, arkadaşlık isteği ve ayrıca açarsan günlük Vate Saati hatırlatması) ve zorunlu olmayan teknolojiler: gerektiğinde GDPR m.6(1)(a) ve TDDDG/ePrivacy kapsamında izin. İzin her zaman geri alınabilir.
 • Özel nitelikli veri işlemeyi gerektiren yeni özellikler: yalnız uygun GDPR m.9 şartı sağlandığında.
 
-Hizmet için zorunlu veriler verilmezse hesap veya ilgili özellik sunulamayabilir. Profil biyografisi, profil fotoğrafı, bölge görünürlüğü, konum paylaşımı ve push aboneliği isteğe bağlıdır.
+Hizmet için zorunlu veriler verilmezse hesap veya ilgili özellik sunulamayabilir. Profil biyografisi, profil fotoğrafı, bölge görünürlüğü, doğum yılı, konum paylaşımı ve push aboneliği isteğe bağlıdır.
 
 5. Verilerin kaynağı
 Veriler doğrudan kullanıcıdan, uygulama kullanımı sırasında sunucu olaylarından ve doğrulanmış ödeme/medya/e-posta sağlayıcı olaylarından alınır. Başka kullanıcılar rapor veya arkadaşlık işlemleri sırasında kullanıcı kimliğini ilişkilendirebilir.

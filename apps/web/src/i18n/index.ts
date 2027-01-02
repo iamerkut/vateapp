@@ -7,6 +7,7 @@ import help from './help';
 import social from './social';
 import publicPages from './public';
 import swipe from './swipe';
+import age from './age';
 import talk from './talk';
 import vateHour from './vate-hour';
 
@@ -21,6 +22,7 @@ const parts: Catalog[] = [
   social,
   publicPages,
   swipe,
+  age,
   talk,
   vateHour,
 ];

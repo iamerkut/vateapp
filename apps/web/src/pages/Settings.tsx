@@ -31,6 +31,7 @@ import { native, saveFile } from '../native';
 import { disablePush, enablePush, pushStatus, type PushStatus } from '../push';
 import { LOCALES, getLocale, localeTag, setLocale, t, tc, type Locale } from '../i18n';
 import type { Profile as ProfileType } from '../types';
+import { BirthYearField, saveBirthYear } from '../components/BirthYear';
 import './settings.css';
 
 function jumpTo(id: string) {
@@ -46,6 +47,7 @@ export function Profile() {
   >({});
   const form = { ...state.data.profile, ...edits };
   const name = form.name.trim();
+  const [birthYear, setBirthYear] = useState(state.data.birthYear ?? null);
   const bioField = useRef<HTMLTextAreaElement>(null);
   const region = [form.city.trim(), t(form.country)].filter(Boolean).join(', ');
   // Off for texts written while they were private; on for a text that is only now being written.
@@ -105,6 +107,12 @@ export function Profile() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy || name.length < 2) return;
+              if (birthYear !== (state.data.birthYear ?? null))
+                try {
+                  await saveBirthYear(birthYear);
+                } catch (error) {
+                  return notify((error as Error).message);
+                }
               const patch = { ...edits, name, city: form.city.trim(), showBio };
               if (await dispatch({ type: 'PROFILE', patch })) {
                 setEdits((current) => (current === edits ? {} : current));
@@ -139,6 +147,7 @@ export function Profile() {
                   <option value="Belirtmek istemiyorum">{t('Belirtmek istemiyorum')}</option>
                 </select>
               </label>
+              <BirthYearField value={birthYear} onChange={setBirthYear} />
               <label className="field">
                 {t('Konuştuğun dil')}
                 <select

@@ -62,6 +62,7 @@ const signupDetails = {
   name,
   gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  keepBirthYear: z.boolean().optional(),
   adultConsent: z.literal(true),
   referralCode: z.string().max(16).optional(),
   language: language.optional(),
@@ -517,6 +518,7 @@ export class AppController {
             goldAutoExtend: z.boolean(),
             sounds: z.boolean(),
             vateHour: z.boolean(),
+            ageAsked: z.boolean(),
             locale: z.enum(['tr', 'de', 'en']),
             onboarded: z.boolean(),
           })
@@ -530,16 +532,36 @@ export class AppController {
       r.user.id,
       'matching',
       parse(
-        z.object({
-          language: z.enum(['Tümü', 'Türkçe', 'Almanca', 'İngilizce']),
-          country: z.enum(['Tümü', 'Türkiye', 'Almanya']),
-          gender: z.enum(['Karışık', 'Kadın', 'Erkek']),
-          // Kilometres; null means no limit. Older app versions do not send it.
-          distance: z.number().int().min(5).max(50).multipleOf(5).nullable().optional(),
-        }),
+        z
+          .object({
+            language: z.enum(['Tümü', 'Türkçe', 'Almanca', 'İngilizce']),
+            country: z.enum(['Tümü', 'Türkiye', 'Almanya']),
+            gender: z.enum(['Karışık', 'Kadın', 'Erkek']),
+            // Kilometres; null means no limit. Older app versions do not send it.
+            distance: z.number().int().min(5).max(50).multipleOf(5).nullable().optional(),
+            // Null on either side means open-ended.
+            ageMin: z.number().int().min(18).max(56).nullable().optional(),
+            ageMax: z.number().int().min(22).max(59).nullable().optional(),
+          })
+          .refine((v) => (v.ageMax ?? 60) - (v.ageMin ?? 18) >= 4, { path: ['ageMin'] }),
         b,
       ),
     );
+  }
+  @Put('birth-year') async birthYear(@Req() r: any, @Body() b: unknown) {
+    const { year } = parse(z.object({ year: z.number().int().min(1900).max(2100) }), b);
+    // Enough to fix a typing mistake, too few to keep switching ages.
+    await limit(
+      this.cache,
+      'birth-year:' + r.user.id,
+      3,
+      30 * 86400,
+      'Doğum yılını kısa sürede çok değiştirdin. Daha sonra dene.',
+    );
+    return this.social.setBirthYear(r.user.id, year);
+  }
+  @Delete('birth-year') noBirthYear(@Req() r: any) {
+    return this.social.setBirthYear(r.user.id, null);
   }
   @Put('location') async locate(@Req() r: any, @Body() b: unknown) {
     // Also slows down anyone probing distances by moving their own location around.

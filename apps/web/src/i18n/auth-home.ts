@@ -39,8 +39,6 @@ const catalog: Catalog = {
     Erkek: 'Mann',
     'Belirtmek istemiyorum': 'Keine Angabe',
     'Doğum tarihi': 'Geburtsdatum',
-    'Yalnız 18 yaşını doldurduğunu kontrol etmek için; saklanmaz.':
-      'Nur um zu prüfen, dass du mindestens 18 bist; wird nicht gespeichert.',
     'Kurtarma kodu': 'Wiederherstellungscode',
     'Doğrulayıcı uygulamadaki 6 haneli kod': '6-stelliger Code aus der Authenticator-App',
     'Doğrulayıcı kodu kullan': 'Authenticator-Code verwenden',
@@ -156,8 +154,6 @@ const catalog: Catalog = {
     Erkek: 'Male',
     'Belirtmek istemiyorum': 'Prefer not to say',
     'Doğum tarihi': 'Date of birth',
-    'Yalnız 18 yaşını doldurduğunu kontrol etmek için; saklanmaz.':
-      'Only used to check that you are 18 or older; not stored.',
     'Kurtarma kodu': 'Recovery code',
     'Doğrulayıcı uygulamadaki 6 haneli kod': '6-digit code from your authenticator app',
     'Doğrulayıcı kodu kullan': 'Use authenticator code',

@@ -125,6 +125,9 @@ export const messages: { de: Record<string, string>; en: Record<string, string> 
     'Aktif arama daveti bulunamadı.': 'Keine aktive Anrufeinladung gefunden.',
     'Hesabın eşleşmeye uygun değil.': 'Dein Konto ist nicht für Matches freigegeben.',
     'Push bildirimleri yapılandırılmadı.': 'Push-Benachrichtigungen sind nicht eingerichtet.',
+    'Yaş aralığı için önce doğum yılını seç.': 'Wähle zuerst dein Geburtsjahr.',
+    'Doğum yılını kısa sürede çok değiştirdin. Daha sonra dene.':
+      'Du hast dein Geburtsjahr zu oft geändert. Versuch es später erneut.',
     'Mesafe seçmek için önce konumunu paylaş.':
       'Teile zuerst deinen Standort, um eine Entfernung zu wählen.',
     'Kadın veya Erkek filtresi yalnız Gold üyelerine özeldir.':
@@ -251,6 +254,9 @@ export const messages: { de: Record<string, string>; en: Record<string, string> 
     'Aktif arama daveti bulunamadı.': 'No active call invite found.',
     'Hesabın eşleşmeye uygun değil.': "Your account isn't eligible for matches.",
     'Push bildirimleri yapılandırılmadı.': 'Push notifications are not set up.',
+    'Yaş aralığı için önce doğum yılını seç.': 'Choose your birth year first.',
+    'Doğum yılını kısa sürede çok değiştirdin. Daha sonra dene.':
+      'You changed your birth year too often. Try again later.',
     'Mesafe seçmek için önce konumunu paylaş.': 'Share your location first to set a distance.',
     'Kadın veya Erkek filtresi yalnız Gold üyelerine özeldir.':
       'The Woman or Man filter is only for Gold members.',

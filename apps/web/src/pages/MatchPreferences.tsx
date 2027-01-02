@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import {
+  Cake,
   Check,
   Crown,
   Globe2,
@@ -13,6 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { api } from '../api';
+import { BirthYearField, saveBirthYear } from '../components/BirthYear';
 import { GhostBody, GhostEyes } from '../components/Ghosts';
 import { Button, PageHeading } from '../components/ui';
 import { t } from '../i18n';
@@ -32,7 +34,59 @@ const openFilters: Filters = {
   country: 'Tümü',
   gender: 'Karışık',
   distance: null,
+  ageMin: null,
+  ageMax: null,
 };
+const YOUNGEST = 18;
+/** The last stop, "60+", means no upper limit. */
+const OLDEST = 60;
+const AGE_GAP = 4;
+/** "25–35", or an empty text when any age is fine. */
+export const ageRange = ({ ageMin, ageMax }: Filters) =>
+  ageMin || ageMax ? `${ageMin ?? YOUNGEST}–${ageMax ?? OLDEST + '+'}` : '';
+
+function AgeSlider({
+  form,
+  onChange,
+}: {
+  form: Filters;
+  onChange: (patch: Partial<Filters>) => void;
+}) {
+  const from = form.ageMin ?? YOUNGEST;
+  const to = form.ageMax ?? OLDEST;
+  const at = (age: number) => (age - YOUNGEST) / (OLDEST - YOUNGEST);
+  const input = {
+    type: 'range',
+    min: YOUNGEST,
+    max: OLDEST,
+    'aria-describedby': 'age-help',
+  } as const;
+  return (
+    <div className="age-slider" style={{ '--from': at(from), '--to': at(to) } as CSSProperties}>
+      <input
+        {...input}
+        id="age-min"
+        value={from}
+        aria-label={t('En küçük yaş')}
+        onChange={(e) => {
+          const age = Math.min(Number(e.target.value), to - AGE_GAP);
+          onChange({ ageMin: age > YOUNGEST ? age : null });
+        }}
+      />
+      <input
+        {...input}
+        id="age-max"
+        value={to}
+        aria-label={t('En büyük yaş')}
+        aria-valuetext={to === OLDEST ? t('60 ve üzeri, sınır yok') : undefined}
+        onChange={(e) => {
+          const age = Math.max(Number(e.target.value), from + AGE_GAP);
+          onChange({ ageMax: age < OLDEST ? age : null });
+        }}
+      />
+    </div>
+  );
+}
 
 /** The two halves of the logo: a heart when close, drifting apart with the distance. */
 function DistanceGhosts({ reach }: { reach: number }) {
@@ -131,6 +185,10 @@ export function MatchPreferences() {
   const [form, setForm] = useState<Filters>(state.data.matching);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
+  const savedYear = state.data.birthYear ?? null;
+  const [birthYear, setBirthYear] = useState(savedYear);
+  const [ageError, setAgeError] = useState('');
+  const ages = ageRange(form);
   const gender = gold ? form.gender : 'Karışık';
   const stop = form.distance ?? ANY;
   const reach = (stop - MIN) / (ANY - MIN);
@@ -163,6 +221,19 @@ export function MatchPreferences() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (waiting) return;
+          setAgeError('');
+          if (ages && !birthYear) {
+            setAgeError(t('Yaş aralığı için önce doğum yılını seç.'));
+            document.querySelector<HTMLElement>('[name="birth-year"]')?.focus();
+            return;
+          }
+          if (birthYear !== savedYear)
+            try {
+              await saveBirthYear(birthYear);
+              await refresh();
+            } catch (error) {
+              return setAgeError((error as Error).message);
+            }
           if (form.distance && !locatedAt && !(await locate(shareLocation))) return;
           if (await dispatch({ type: 'MATCHING', patch: { ...form, gender } })) {
             notify(t('Eşleşme tercihleri kaydedildi.'));
@@ -253,6 +324,33 @@ export function MatchPreferences() {
             </p>
           )}
         </section>
+        <fieldset className="panel match-group age-group">
+          <legend>
+            <span className="note-emblem" aria-hidden="true">
+              <Cake size={20} />
+            </span>
+            {t('Yaş aralığı')}
+            <output htmlFor="age-min age-max">{ages || t('Fark etmez')}</output>
+          </legend>
+          <AgeSlider form={form} onChange={(patch) => setForm({ ...form, ...patch })} />
+          <p id="age-help">
+            {ages
+              ? t('Yalnız yaşını ekleyen ve bu aralıktaki kişiler.')
+              : t('Yaş sınırı yok; her yaştan kişiyle eşleşirsin.')}
+          </p>
+          <BirthYearField
+            value={birthYear}
+            onChange={(year) => {
+              setAgeError('');
+              setBirthYear(year);
+            }}
+          />
+          {ageError && (
+            <p role="alert" className="age-error">
+              {ageError}
+            </p>
+          )}
+        </fieldset>
         <Choices
           name="language"
           legend={t('Konuşma dili')}

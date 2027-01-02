@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Db, goldSQL, person, shownBio, user } from './db.js';
+import { Db, goldSQL, person, cardDetails, user } from './db.js';
 import { Cache } from './redis.js';
 import { DirectCalls, swipePausedSQL } from './direct-calls.js';
 import { compatible } from './matching.js';
@@ -70,7 +70,7 @@ export class Swipe {
       await redis.expire(SEEN + uid, SEEN_SECONDS);
     }
     return {
-      people: shown.map((row) => ({ ...person(row), photo: row.photo, bio: shownBio(row) })),
+      people: shown.map((row) => ({ ...person(row), photo: row.photo, ...cardDetails(row) })),
     };
   }
 

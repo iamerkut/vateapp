@@ -109,6 +109,7 @@ export function Auth() {
                   name,
                   gender,
                   birthDate,
+                  keepBirthYear: true,
                   language,
                   country,
                   adultConsent: true,
@@ -120,6 +121,7 @@ export function Auth() {
                     name,
                     gender,
                     birthDate,
+                    keepBirthYear: true,
                     language,
                     country,
                     adultConsent: true,
@@ -296,7 +298,11 @@ export function Auth() {
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
                   />
-                  <small>{t('Yalnız 18 yaşını doldurduğunu kontrol etmek için; saklanmaz.')}</small>
+                  <small>
+                    {t(
+                      '18 yaş kontrolü için. Yalnız yılı saklanır; kartında yaşın görünür, profilinden kaldırabilirsin.',
+                    )}
+                  </small>
                 </label>
               </>
             )}

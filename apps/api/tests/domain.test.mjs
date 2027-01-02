@@ -99,6 +99,9 @@ before(async () => {
   await pg.exec(
     await readFile(new URL('../migrations/023_match_distance.sql', import.meta.url), 'utf8'),
   );
+  await pg.exec(
+    await readFile(new URL('../migrations/024_birth_year.sql', import.meta.url), 'utf8'),
+  );
   db = { ...wrap(pg), tx: (fn) => pg.transaction((t) => fn(wrap(t))) };
 });
 beforeEach(async () => {
@@ -837,7 +840,12 @@ test('Google sign-in links verified accounts, strips unverified passwords and re
     name: 'Yeni',
   });
   assert.ok(fresh.signup);
-  const details = { name: 'Yeni', gender: 'Kadın', birthDate: '1995-05-05' };
+  const details = {
+    name: 'Yeni',
+    gender: 'Kadın',
+    birthDate: '1995-05-05',
+    keepBirthYear: true,
+  };
   await assert.rejects(service.completeOauthSignup('0'.repeat(64), details), /süresi doldu/);
   const done = await service.completeOauthSignup(fresh.signup, details);
   assert.ok(await service.session(done.token));
@@ -845,6 +853,7 @@ test('Google sign-in links verified accounts, strips unverified passwords and re
   assert.equal(created.email_verified, true);
   assert.equal(created.password_hash, null);
   assert.ok(created.adult_confirmed_at);
+  assert.equal(created.birth_year, 1995);
   await assert.rejects(service.completeOauthSignup(fresh.signup, details), /süresi doldu/);
   const minor = await service.oauthSignIn({
     provider: 'google',
@@ -920,6 +929,44 @@ test('a distance limit applies to both sides and needs both locations', async ()
   saved = await row('SELECT lat,lon,located_at,matching FROM users WHERE id=$1', [a]);
   assert.deepEqual([saved.lat, saved.lon, saved.located_at], [null, null, null]);
   assert.equal('distance' in saved.matching, false);
+});
+test('an age range applies to both sides, needs a birth year and never exposes the year', async () => {
+  const { shownAge } = await import('../dist/age.js');
+  assert.equal(shownAge(1990, new Date('2027-01-02')), 36);
+  assert.equal(shownAge(1990, new Date('2027-09-02')), 37);
+  assert.equal(shownAge(2009, new Date('2027-01-02')), 18, 'adults never look underage');
+  assert.equal(shownAge(null), null);
+  const year = new Date().getUTCFullYear() - (new Date().getUTCMonth() < 6 ? 1 : 0);
+  const aged = (age, ageMin = null, ageMax = null) => ({
+    matching: { language: 'Tümü', country: 'Tümü', gender: 'Karışık', ageMin, ageMax },
+    profile: { country: 'Almanya', language: 'Türkçe' },
+    birth_year: age && year - age,
+  });
+  assert.equal(compatible(aged(30), aged(null)), true);
+  assert.equal(compatible(aged(30, 25, 35), aged(35)), true);
+  assert.equal(compatible(aged(30, 25, 35), aged(36)), false);
+  assert.equal(compatible(aged(30, 25, 35), aged(28, 31)), false, 'the other side decides too');
+  assert.equal(compatible(aged(30, 25), aged(70)), true, 'open-ended');
+  assert.equal(compatible(aged(30, null, 40), aged(null)), false);
+
+  const service = new Social(db, events, {}, {}, {});
+  await assert.rejects(service.patch(a, 'matching', { ageMin: 25 }), /önce doğum yılını/);
+  const now = new Date().getUTCFullYear();
+  await assert.rejects(service.setBirthYear(a, now - 17), /18 yaş/);
+  await service.setBirthYear(a, now - 30);
+  await service.patch(a, 'matching', { ageMin: 25, ageMax: null });
+  await assert.rejects(
+    service.patch(a, 'matching', { ageMin: 25, distance: 20 }),
+    /önce konumunu paylaş/,
+  );
+  const own = (await new State(db, stateCache).bootstrap(a)).data;
+  assert.deepEqual([own.birthYear, own.matching.ageMin], [now - 30, 25]);
+  const seen = JSON.stringify(await new State(db, stateCache).bootstrap(b));
+  assert.equal(seen.includes(String(now - 30)), false);
+  await service.setBirthYear(a, null);
+  const saved = await row('SELECT birth_year,matching FROM users WHERE id=$1', [a]);
+  assert.equal(saved.birth_year, null);
+  assert.equal('ageMin' in saved.matching, false);
 });
 test('targeted gender preference requires active Gold', async () => {
   const service = new Social(db, events, {}, {}, { friendRequest: async () => {} });

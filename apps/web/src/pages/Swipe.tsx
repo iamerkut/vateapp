@@ -51,7 +51,10 @@ function CardContent({ person }: { person: Person }) {
         </div>
       )}
       <Badge tone="success">{t('Konuşmaya hazır')}</Badge>
-      <h2 dir="auto">{person.name}</h2>
+      <h2 dir="auto">
+        {person.name}
+        {person.age && <span className="swipe-age">, {person.age}</span>}
+      </h2>
       <ul className="swipe-facts">
         {person.gold && (
           <li>

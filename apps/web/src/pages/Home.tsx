@@ -14,6 +14,8 @@ import { endSearch, startSearch } from '../matching';
 import { refreshLocation } from '../location';
 import { playSound } from '../sound';
 import { Button } from '../components/ui';
+import { BirthYearCard } from '../components/BirthYear';
+import { ageRange } from './MatchPreferences';
 import { VateHourCard, VateHourHint } from '../components/VateHour';
 import { Resonance } from '../components/Resonance';
 import { t } from '../i18n';
@@ -25,6 +27,7 @@ function filters({ matching, gold }: AppData) {
     matching.language === 'Tümü' ? t('Tüm diller') : t(matching.language),
     matching.country === 'Tümü' ? t('Tüm bölgeler') : t(matching.country),
     ...(matching.distance ? [t('{km} km içinde', { km: matching.distance })] : []),
+    ...(ageRange(matching) ? [t('{range} yaş', { range: ageRange(matching) })] : []),
     ...(gold && matching.gender !== 'Karışık' ? [t(matching.gender)] : []),
   ].join(' · ');
 }
@@ -73,6 +76,7 @@ export function Home() {
       </section>
       <div className="discovery-notes grid gap-section sm:grid-cols-2">
         <VateHourCard />
+        <BirthYearCard />
         <button
           className="panel matching-note"
           disabled={busy}
