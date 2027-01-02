@@ -77,14 +77,14 @@
   margin-top: 12px;
   color: #ffe0cf;
 }
-.discovery-notes button {
+.discovery-notes > button {
   display: flex;
   gap: 12px;
   align-items: center;
   text-align: left;
   padding: var(--card-inset);
 }
-.discovery-notes button:hover {
+.discovery-notes > button:hover {
   border-color: var(--brand);
 }
 .discovery-notes strong {
@@ -97,7 +97,7 @@
   font-size: 13px;
   color: var(--muted);
 }
-.discovery-notes button > svg {
+.discovery-notes > button > svg {
   margin-left: auto;
   color: var(--muted);
 }

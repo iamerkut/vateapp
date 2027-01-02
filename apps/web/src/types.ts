@@ -69,6 +69,8 @@ export interface Preferences {
   sounds?: boolean;
   locale?: 'tr' | 'de' | 'en';
   onboarded?: boolean;
+  /** Daily reminder before the Vate hour; only sent when switched on. */
+  vateHour?: boolean;
 }
 export interface MatchPreferences {
   language: string;
@@ -147,4 +149,6 @@ export interface AppState {
   call: CallSession | null;
   lastCall: HistoryItem | null;
   callInvite: CallInvite | null;
+  /** The running or next daily hour, in server time. */
+  vateHour?: { startsAt: number; endsAt: number };
 }

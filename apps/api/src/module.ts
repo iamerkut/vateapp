@@ -9,6 +9,7 @@ import { State } from './state.js';
 import { Billing } from './billing.js';
 import { Social } from './social.js';
 import { Push } from './push.js';
+import { VateHour } from './vate-hour.js';
 import { DirectCalls } from './direct-calls.js';
 import { Swipe } from './swipe.js';
 import { Retention } from './retention.js';
@@ -35,6 +36,7 @@ const services = [
   State,
   Billing,
   Push,
+  VateHour,
   DirectCalls,
   Swipe,
   Social,

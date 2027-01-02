@@ -516,6 +516,7 @@ export class AppController {
             reduceMotion: z.boolean(),
             goldAutoExtend: z.boolean(),
             sounds: z.boolean(),
+            vateHour: z.boolean(),
             locale: z.enum(['tr', 'de', 'en']),
             onboarded: z.boolean(),
           })

@@ -36,6 +36,8 @@ const schema = z.object({
   GOLD_TRIAL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   RATE_LIMIT_API_PER_MIN: z.coerce.number().int().min(30).max(1000000).default(300),
   RATE_LIMIT_AUTH_PER_MIN: z.coerce.number().int().min(5).max(1000000).default(25),
+  /** Start of the daily meeting hour, on the Berlin clock. */
+  VATE_HOUR: z.coerce.number().int().min(0).max(23).default(21),
   REFERRAL_CREDITS: z.coerce.number().int().min(0).max(20).default(3),
   REFERRAL_MONTHLY_CAP: z.coerce.number().int().min(0).max(100).default(10),
   GOLD_MONTHLY_CREDITS: z.coerce.number().int().min(0).max(1000).default(10),

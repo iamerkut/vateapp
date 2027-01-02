@@ -339,6 +339,50 @@ test('push subscription belongs to the latest authenticated account on a device'
   await service.unsubscribe(b, subscription.endpoint);
   assert.equal((await row('SELECT COUNT(*)::int AS n FROM push_subscriptions')).n, 0);
 });
+test('the daily hour keeps its Berlin time across clock changes', async () => {
+  const { vateHour } = await import('../dist/vate-hour.js');
+  const at = (iso, hour = 21) => new Date(vateHour(Date.parse(iso), hour).startsAt).toISOString();
+  assert.equal(at('2027-01-02T12:00:00Z'), '2027-01-02T20:00:00.000Z');
+  assert.equal(at('2027-07-02T12:00:00Z'), '2027-07-02T19:00:00.000Z');
+  assert.equal(at('2027-01-02T20:59:59Z'), '2027-01-02T20:00:00.000Z', 'still running');
+  assert.equal(at('2027-01-02T21:00:00Z'), '2027-01-03T20:00:00.000Z', 'over: tomorrow');
+  assert.equal(at('2027-03-27T22:30:00Z'), '2027-03-28T19:00:00.000Z', 'summer time begins');
+  assert.equal(at('2027-10-30T22:30:00Z'), '2027-10-31T20:00:00.000Z', 'summer time ends');
+  assert.equal(at('2027-01-02T22:30:00Z', 23), '2027-01-02T22:00:00.000Z', 'runs past midnight');
+  assert.equal(at('2027-01-02T23:10:00Z', 23), '2027-01-03T22:00:00.000Z');
+  const { vateHour: shown, serverNow } = await new State(db, stateCache).bootstrap(a);
+  assert.ok(shown.endsAt > serverNow && shown.startsAt - serverNow <= 90000000);
+});
+test('the daily reminder goes once, only before the start and only to people who asked', async () => {
+  const { VateHour } = await import('../dist/vate-hour.js');
+  const told = [];
+  const service = new VateHour(db, memoryRedis(), { vateHour: async (id) => told.push(id) });
+  for (const id of [a, b])
+    await db.query(
+      "INSERT INTO push_subscriptions(id,user_id,endpoint,p256dh,auth) VALUES($1,$2,$3,'p','a')",
+      [randomUUID(), id, 'https://push.example.test/' + id],
+    );
+  const calls = (await db.query('SELECT id,active_call_id FROM users')).rows;
+  await db.query('UPDATE users SET active_call_id=NULL');
+  // c asked but has no device; b has a device but never asked.
+  await db.query(
+    `UPDATE users SET preferences=preferences||'{"vateHour":true}' WHERE id=ANY($1::uuid[])`,
+    [[a, c]],
+  );
+  const at = (time) => service.remind(Date.parse('2027-01-02T' + time + 'Z'));
+  assert.equal(await at('19:49:00'), 0);
+  assert.equal(await at('20:00:00'), 0, 'no late reminder');
+  assert.equal(await at('19:50:30'), 1);
+  assert.equal(await at('19:55:00'), 0);
+  assert.deepEqual(told, [a]);
+  await db.query(`UPDATE users SET preferences=preferences-'vateHour'`);
+  await db.query('DELETE FROM push_subscriptions');
+  for (const user of calls)
+    await db.query('UPDATE users SET active_call_id=$2 WHERE id=$1', [
+      user.id,
+      user.active_call_id,
+    ]);
+});
 test('only a friend can accept a direct call invitation and create a connecting call', async () => {
   await db.query('UPDATE users SET active_call_id=NULL WHERE id=ANY($1::uuid[])', [[a, b]]);
   await db.query('INSERT INTO friendships(user_a,user_b) VALUES($1,$2)', [a, b].sort());

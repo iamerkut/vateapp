@@ -1,6 +1,6 @@
 # Hukuki inceleme paketi
 
-Güncelleme: 2 Ocak 2027. Metin sürümü: `2027-01-02-draft.9`. Hedef pazar: Almanya/AB tüketicileri. Arayüz dili: Türkçe.
+Güncelleme: 2 Ocak 2027. Metin sürümü: `2027-01-02-draft.10`. Hedef pazar: Almanya/AB tüketicileri. Arayüz dili: Türkçe.
 
 Bu belge, yayından önce yerel bir hukukçunun (Almanya; tüketici hukuku, GDPR/DSGVO ve DSA) onaylaması gereken metinleri ve soruları tek yerde toplar. Buradaki metinler uygulamada **şu an gösterilen** metinlerdir. Hukukçu değişiklik isterse ilgili dosya güncellenir, `LEGAL_VERSION` artırılır ve onaylanan sürüm `LEGAL_APPROVED_VERSION` ortam değişkenine yazılır. Onay gelene kadar uygulama tüm hukuki sayfalarda “taslak” uyarısı gösterir ve üretim yapılandırması açılmaz.
 

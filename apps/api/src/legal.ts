@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = '2027-01-02-draft.9';
+export const LEGAL_VERSION = '2027-01-02-draft.10';
 
 type LegalIdentity = {
   GOLD_TRIAL_DAYS?: number;
@@ -90,7 +90,7 @@ Ses, cinsiyet veya başka bir veri kimlik doğrulama amacıyla biyometrik şablo
 • Vergi, muhasebe, tüketici ve kolluk yükümlülükleri: GDPR m.6(1)(c), hukuki yükümlülük.
 • Dolandırıcılık, kötüye kullanım, güvenlik, hata giderme, hak talepleri ve hizmetin savunulması: GDPR m.6(1)(f), meşru menfaat. Bu işlemlerde kullanıcı haklarıyla dengeleme yapılır.
 • Yaklaşık konumu mesafeye göre eşleşmede kullanmak: GDPR m.6(1)(a), açık izin. İzni Eşleşme tercihlerinden “Konumumu kaldır” ile geri alabilirsin.
-• İsteğe bağlı Web Push ve zorunlu olmayan teknolojiler: gerektiğinde GDPR m.6(1)(a) ve TDDDG/ePrivacy kapsamında izin. İzin her zaman geri alınabilir.
+• İsteğe bağlı Web Push (arama, arkadaşlık isteği ve ayrıca açarsan günlük Vate Saati hatırlatması) ve zorunlu olmayan teknolojiler: gerektiğinde GDPR m.6(1)(a) ve TDDDG/ePrivacy kapsamında izin. İzin her zaman geri alınabilir.
 • Özel nitelikli veri işlemeyi gerektiren yeni özellikler: yalnız uygun GDPR m.9 şartı sağlandığında.
 
 Hizmet için zorunlu veriler verilmezse hesap veya ilgili özellik sunulamayabilir. Profil biyografisi, profil fotoğrafı, bölge görünürlüğü, konum paylaşımı ve push aboneliği isteğe bağlıdır.

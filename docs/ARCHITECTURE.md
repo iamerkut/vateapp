@@ -34,6 +34,10 @@ Mesafe sınırı 5–50 km’dir; “50+ km” sınırsız demektir. İki taraf�
 
 Arkadaş listesindeki doğrudan arama, 30 saniyelik sunucu daveti oluşturur. Yalnız aktif arkadaşlar arayabilir; iki hesap da doğrulanmış, kısıtsız ve başka görüşmede değilse alıcı daveti kabul edebilir. Kullanıcı satırları sıralı kilitlenir, kabulden sonra normal `connecting` görüşmesi oluşturulur ve iki doğrulanmış mikrofon yayını gelmeden 120 saniyelik sayaç başlamaz. Reddetme, arayanın iptali ve süre aşımı iki tarafa gerçek zamanlı bildirilir.
 
+## Vate Saati
+
+Her gün `VATE_HOUR` (varsayılan 21, Almanya saati) ile başlayan bir saatlik ortak tanışma saati. Sunucu `bootstrap` yanıtında `vateHour: {startsAt, endsAt}` döndürür; arayüz bunu kişinin kendi saat diliminde gösterir. Eşleşme kuralları o saatte değişmez. Worker, başlangıçtan önceki 10 dakikada `preferences.vateHour` açık ve push abonesi olan kişilere günde bir hatırlatma gönderir; Redis kaydı ikinci gönderimi engeller.
+
 ## Görüşme durumları
 
 ```mermaid

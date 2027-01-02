@@ -14,6 +14,7 @@ import { endSearch, startSearch } from '../matching';
 import { refreshLocation } from '../location';
 import { playSound } from '../sound';
 import { Button } from '../components/ui';
+import { VateHourCard, VateHourHint } from '../components/VateHour';
 import { Resonance } from '../components/Resonance';
 import { t } from '../i18n';
 import type { AppData } from '../types';
@@ -71,6 +72,7 @@ export function Home() {
         </p>
       </section>
       <div className="discovery-notes grid gap-section sm:grid-cols-2">
+        <VateHourCard />
         <button
           className="panel matching-note"
           disabled={busy}
@@ -185,6 +187,7 @@ export function Matching() {
               'Henüz uygun biri yok. Bekleyebilir veya aramayı durdurup tercihlerini değiştirebilirsin.',
             )}
           </p>
+          <VateHourHint />
           <button
             className="text-link"
             disabled={cancelling}

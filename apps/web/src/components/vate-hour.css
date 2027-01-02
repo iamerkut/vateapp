@@ -1,0 +1,74 @@
+.vate-hour.panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--card-inset);
+  text-align: start;
+}
+.vate-hour .note-emblem {
+  color: var(--brand);
+  background: var(--tint);
+}
+.vate-hour-text {
+  flex: 1;
+  min-width: 0;
+}
+.vate-hour strong {
+  display: block;
+  font-size: 15px;
+}
+.vate-hour small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.vate-hour .vate-hour-left {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+.vate-hour .vate-hour-remind {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+}
+.vate-hour .vate-hour-remind[aria-pressed='true'] {
+  color: var(--brand);
+  background: var(--tint);
+}
+/* While it runs, the card wears the stage colours of the start button above it. */
+.vate-hour.panel[data-live] {
+  color: #fffbf4;
+  background: var(--romantic-stage);
+  border-color: transparent;
+}
+.vate-hour[data-live] :is(small, svg) {
+  color: #ffe0cf;
+}
+.vate-hour[data-live] .note-emblem {
+  background: #ffffff1f;
+}
+.vate-hour-hint {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 360px) {
+  .vate-hour.panel {
+    flex-wrap: wrap;
+  }
+  .vate-hour .vate-hour-remind {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}

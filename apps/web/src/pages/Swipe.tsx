@@ -14,6 +14,7 @@ import { api } from '../api';
 import { Badge, Button, EmptyState } from '../components/ui';
 import { ReportDialog } from '../components/ReportDialog';
 import { Photo } from '../components/Photo';
+import { VateHourHint } from '../components/VateHour';
 import { Ghosts } from '../components/Ghosts';
 import { localeTag, t } from '../i18n';
 import { refreshLocation } from '../location';
@@ -289,6 +290,7 @@ export function Swipe() {
             title={t('Şu an hazır başka kimse yok.')}
             description={t('Bu ekran açık kaldıkça yeni gelenler burada belirir.')}
           >
+            <VateHourHint />
             {hiddenCount > 0 && (
               <Button
                 icon={RotateCcw}

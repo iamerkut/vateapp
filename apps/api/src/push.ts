@@ -10,16 +10,19 @@ const PUSH_TEXT = {
     friend: 'Yeni bir arkadaşlık isteğin var.',
     call: '{name} seni arıyor.',
     missed: '{name} seni aradı. Cevapsız arama.',
+    vateHour: 'Vate Saati birazdan başlıyor. Yeni biriyle tanışmaya hazır mısın?',
   },
   de: {
     friend: 'Du hast eine neue Freundschaftsanfrage.',
     call: '{name} ruft dich an.',
     missed: 'Verpasster Anruf von {name}.',
+    vateHour: 'Gleich beginnt die Vate-Stunde. Lust, jemanden kennenzulernen?',
   },
   en: {
     friend: 'You have a new friend request.',
     call: '{name} is calling you.',
     missed: 'Missed call from {name}.',
+    vateHour: 'Vate Hour starts soon. Ready to meet someone new?',
   },
 };
 
@@ -86,6 +89,10 @@ export class Push {
       { name: callerName },
       { url: '/?open=friends', tag: 'call-' + inviteId, ttl: 3600 },
     );
+  }
+
+  async vateHour(uid: string) {
+    await this.send(uid, 'vateHour', {}, { url: '/', tag: 'vate-hour', ttl: 600 });
   }
 
   private async send(

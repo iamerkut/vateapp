@@ -869,6 +869,15 @@ export function Preferences() {
               dispatch({ type: 'PREFERENCES', patch: { notifications } })
             }
           />
+          {push !== 'app' && (
+            <Toggle
+              label={t('Vate Saati hatırlatması')}
+              description={t('Her gün başlamadan 10 dakika önce. Bu cihazda bildirim açık olmalı.')}
+              checked={!!p.vateHour}
+              disabled={saving || !p.notifications}
+              onChange={(vateHour) => dispatch({ type: 'PREFERENCES', patch: { vateHour } })}
+            />
+          )}
           <div className="settings-note">
             <div>
               <strong>{t('Uygulama kapalıyken bildir')}</strong>

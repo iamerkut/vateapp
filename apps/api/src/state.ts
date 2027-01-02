@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Db, user, person, shownBio, goldSQL } from './db.js';
 import { Cache } from './redis.js';
 import { avatarVisibleSQL } from './avatars.js';
+import { vateHour } from './vate-hour.js';
 @Injectable()
 export class State {
   constructor(
@@ -203,6 +204,7 @@ export class State {
             expiresAt: new Date(invite.expires_at).getTime(),
           }
         : null,
+      vateHour: vateHour(),
       serverNow: Date.now(),
       userId: uid,
       role: u.role,

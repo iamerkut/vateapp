@@ -10,6 +10,7 @@ import { DirectCalls } from './direct-calls.js';
 import { Retention } from './retention.js';
 import { Referrals } from './referrals.js';
 import { Metrics } from './metrics.js';
+import { VateHour } from './vate-hour.js';
 import { Cache, type WorkerLoop } from './redis.js';
 async function main() {
   const app = await NestFactory.createApplicationContext(CoreModule);
@@ -20,6 +21,7 @@ async function main() {
     retention = app.get(Retention),
     referrals = app.get(Referrals),
     metrics = app.get(Metrics),
+    vateHour = app.get(VateHour),
     cache = app.get(Cache),
     c = settings();
   const beat = (loop: WorkerLoop) =>
@@ -101,6 +103,8 @@ async function main() {
             }
           }
           await referrals.sweep();
+          // Not awaited: many slow deliveries must not hold up mail and call checks.
+          void vateHour.remind().catch((e) => console.error('Vate hour reminder failed:', e.name));
           if (Date.now() - lastMetrics > 600000) {
             await metrics.refreshRecent();
             lastMetrics = Date.now();
