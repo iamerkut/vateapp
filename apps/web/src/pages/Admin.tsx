@@ -27,6 +27,7 @@ type Report = {
   target_status: string;
   target_name: string;
   target_avatar: string | null;
+  target_bio: string | null;
   reporter_name: string;
   created_at: string;
   call_created_at: string | null;
@@ -346,6 +347,9 @@ export function Admin() {
                     )}
                   </strong>
                   <p>{r.detail || t('Açıklama yok.')}</p>
+                  {r.target_bio && (
+                    <p dir="auto">{t('Hakkında yazısı: {text}', { text: r.target_bio })}</p>
+                  )}
                   <small>
                     {t('Bildiren: {name}', { name: r.reporter_name })} · {date(r.created_at)}
                     <br />

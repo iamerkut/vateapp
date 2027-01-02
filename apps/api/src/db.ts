@@ -46,6 +46,9 @@ export async function user(db: SQL, id: string, lock = false) {
     )
   ).rows[0];
 }
+/** The short text about someone, only when they chose to show it. */
+export const shownBio = (u: any): string =>
+  u.status !== 'deleted' && u.profile.showBio === true ? (u.profile.bio || '').trim() : '';
 export function person(u: any, own = false) {
   return {
     id: u.id,

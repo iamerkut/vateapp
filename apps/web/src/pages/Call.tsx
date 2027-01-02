@@ -20,6 +20,7 @@ import { useApp } from '../state/AppContext';
 import { Button, Modal } from '../components/ui';
 import { CallGhosts } from '../components/CallGhosts';
 import { Ghosts } from '../components/Ghosts';
+import { TalkCard } from '../components/TalkCard';
 import { ReportDialog } from '../components/ReportDialog';
 import { FriendAction, HeartButton } from '../components/Connection';
 import { formatTime } from '../config';
@@ -121,7 +122,7 @@ function CallRoom({ call }: { call: CallSession }) {
             )}
           </span>
         </div>
-        <div className="room-person">
+        <div className="room-person" data-active={active}>
           <CallGhosts
             me={data.profile}
             them={person}
@@ -159,6 +160,11 @@ function CallRoom({ call }: { call: CallSession }) {
               </span>
             )}
           </div>
+          {person.bio && (
+            <p className="room-bio" dir="auto">
+              {person.bio}
+            </p>
+          )}
         </div>
         <div className="room-clock" data-warning={warning}>
           <span id="room-time-label">{active ? t('KALAN SÜRE') : t('BAĞLANTI BEKLENİYOR')}</span>
@@ -166,6 +172,7 @@ function CallRoom({ call }: { call: CallSession }) {
             {active ? formatTime(seconds) : '02:00'}
           </p>
         </div>
+        {active && <TalkCard callId={call.id} />}
         <div className="room-actions grid justify-items-center">
           <p role="status" className="room-hint" data-warning={warning}>
             {waiting

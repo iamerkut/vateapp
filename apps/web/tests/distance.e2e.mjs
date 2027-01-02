@@ -25,8 +25,8 @@ async function user(name, geolocation, colorScheme) {
   const send = (method, path, data) =>
     context.request.fetch(BASE + '/api/' + path, { method, headers, data });
   const login = await send('POST', 'auth/login', {
-    email: name + '@example.test',
-    password: 'AnrufixDemo123!',
+    email: name.includes('@') ? name : name + '@example.test',
+    password: process.env.E2E_PASSWORD || 'AnrufixDemo123!',
   });
   assert.ok(login.ok(), 'login ' + name);
   const bootstrap = async () => (await (await send('GET', 'bootstrap')).json()).data;
@@ -56,8 +56,16 @@ const names = async (who) =>
 
 try {
   // Berlin centre and Potsdam, about 27 km apart.
-  const ada = await user('ada', { latitude: 52.516274, longitude: 13.377704 }, 'light');
-  const mert = await user('mert', { latitude: 52.3989, longitude: 13.0366 }, 'dark');
+  const ada = await user(
+    process.env.E2E_USER_A || 'ada',
+    { latitude: 52.516274, longitude: 13.377704 },
+    'light',
+  );
+  const mert = await user(
+    process.env.E2E_USER_B || 'mert',
+    { latitude: 52.3989, longitude: 13.0366 },
+    'dark',
+  );
   await mert.send('POST', 'swipe');
   assert.ok((await names(ada)).includes(mert.name), 'no limit: visible');
 

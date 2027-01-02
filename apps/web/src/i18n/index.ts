@@ -7,6 +7,7 @@ import help from './help';
 import social from './social';
 import publicPages from './public';
 import swipe from './swipe';
+import talk from './talk';
 
 export type Catalog = { de: Record<string, string>; en: Record<string, string> };
 const parts: Catalog[] = [
@@ -19,6 +20,7 @@ const parts: Catalog[] = [
   social,
   publicPages,
   swipe,
+  talk,
 ];
 export const messages: Catalog = {
   de: Object.assign({}, ...parts.map((p) => p.de)),

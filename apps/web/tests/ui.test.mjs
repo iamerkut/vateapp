@@ -368,7 +368,10 @@ try {
     assert.ok(d.querySelector('main').textContent.includes(content), label);
     if (label === 'Profil ve hesap') {
       assert.match(d.querySelector('.profile-region').textContent, /İstanbul/);
-      d.querySelector('.profile-form .switch').click();
+      [...d.querySelectorAll('.profile-form .setting-row')]
+        .find((row) => row.textContent.includes('Bölgemi göster'))
+        .querySelector('.switch')
+        .click();
       await waitFor(() => d.querySelector('.profile-region').textContent === 'Bölgen gizli');
       await click('İlk buluşmada…');
       assert.equal(d.querySelector('.profile-form textarea').value, 'İlk buluşmada ');

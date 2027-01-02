@@ -2,6 +2,7 @@ import type { Catalog } from './index';
 
 const catalog: Catalog = {
   de: {
+    'Hakkında yazısı: {text}': 'Profiltext: {text}',
     'Profil fotoğrafı kaldırıldı': 'Profilfoto entfernt',
     '{name} fotoğrafını kaldır': 'Foto von {name} entfernen',
     'Yönetim bölümleri': 'Verwaltungsbereiche',
@@ -196,6 +197,7 @@ const catalog: Catalog = {
     Kapat: 'Schließen',
   },
   en: {
+    'Hakkında yazısı: {text}': 'Bio: {text}',
     'Profil fotoğrafı kaldırıldı': 'Profile photo removed',
     '{name} fotoğrafını kaldır': 'Remove photo of {name}',
     'Yönetim bölümleri': 'Admin sections',

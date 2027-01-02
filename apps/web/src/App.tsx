@@ -454,6 +454,11 @@ export default function App() {
                       : t('Arkadaşının yanıtı bekleniyor.')}
                 </p>
                 <p className="subtle">{t('Kabul edilince mikrofonun açılır.')}</p>
+                {state.callInvite.person.bio && (
+                  <p className="invite-bio" dir="auto">
+                    {state.callInvite.person.bio}
+                  </p>
+                )}
               </div>
             </div>
             <div className="dialog-actions">

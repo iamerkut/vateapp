@@ -48,6 +48,8 @@ export function Profile() {
   const name = form.name.trim();
   const bioField = useRef<HTMLTextAreaElement>(null);
   const region = [form.city.trim(), t(form.country)].filter(Boolean).join(', ');
+  // Off for texts written while they were private; on for a text that is only now being written.
+  const showBio = form.showBio ?? !state.data.profile.bio;
   const change = (key: keyof typeof edits, value: string | boolean) =>
     setEdits((f) => ({ ...f, [key]: value }));
   return (
@@ -103,7 +105,7 @@ export function Profile() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy || name.length < 2) return;
-              const patch = { ...edits, name, city: form.city.trim() };
+              const patch = { ...edits, name, city: form.city.trim(), showBio };
               if (await dispatch({ type: 'PROFILE', patch })) {
                 setEdits((current) => (current === edits ? {} : current));
                 notify(t('Profilin kaydedildi.'));
@@ -182,7 +184,9 @@ export function Profile() {
                 placeholder={t('Sohbeti başlatacak birkaç kelime…')}
               />
               <small>
-                {t('Bu yazı otomatik paylaşılmaz. Kalp gönderirken özel notuna kopyalayabilirsin.')}
+                {t(
+                  'Telefon, adres veya sosyal medya hesabı yazma. Kalp notuna da kopyalayabilirsin.',
+                )}
               </small>
             </label>
             {!form.bio && (
@@ -201,6 +205,12 @@ export function Profile() {
                 ))}
               </div>
             )}
+            <Toggle
+              label={t('Hakkında yazımı göster')}
+              description={t('Swipe kartında, aramada ve görüşmede görünsün.')}
+              checked={showBio}
+              onChange={(v) => change('showBio', v)}
+            />
             <Toggle
               label={t('Bölgemi göster')}
               description={t('Görüşme sırasında şehir ve ülken görünsün.')}

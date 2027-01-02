@@ -466,24 +466,24 @@ export class AppController {
     );
   }
   @Patch('profile') profile(@Req() r: any, @Body() b: unknown) {
-    return this.social.patch(
-      r.user.id,
-      'profile',
-      parse(
-        z
-          .object({
-            name,
-            city: z.string().trim().max(60),
-            country,
-            bio: z.string().max(160),
-            showRegion: z.boolean(),
-            language,
-            gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
-          })
-          .partial(),
-        b,
-      ),
+    const p = parse(
+      z
+        .object({
+          name,
+          city: z.string().trim().max(60),
+          country,
+          bio: z.string().max(160),
+          showBio: z.boolean(),
+          showRegion: z.boolean(),
+          language,
+          gender: z.enum(['Kadın', 'Erkek', 'Belirtmek istemiyorum']),
+        })
+        .partial(),
+      b,
     );
+    // Older app versions tell people this text stays private, so their edits never publish it.
+    if (p.bio !== undefined && p.showBio === undefined) p.showBio = false;
+    return this.social.patch(r.user.id, 'profile', p);
   }
   @Put('profile/avatar') async setAvatar(@Req() r: any, @Body() b: unknown) {
     await limit(this.cache, 'avatar:' + r.user.id, 20, 3600, 'Çok fazla deneme. Biraz bekle.');
@@ -680,6 +680,7 @@ export class AdminController {
                 t.profile->>'name' AS target_name,t.status AS target_status,
                 t.suspension_reason AS target_suspension_reason,
                 (SELECT version FROM avatars WHERE user_id=t.id) AS target_avatar,
+                CASE WHEN t.profile->'showBio'='true'::jsonb THEN t.profile->>'bio' END AS target_bio,
                 rp.profile->>'name' AS reporter_name,
                 rs.profile->>'name' AS resolved_by_name,
                 c.created_at AS call_created_at,c.started_at AS call_started_at,

@@ -92,6 +92,20 @@
   vertical-align: -2px;
 }
 
+.room-bio {
+  max-width: 34ch;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #fff1e6;
+  text-wrap: balance;
+}
+
+/* Once the clock runs, the time, the question and the extension need the room. */
+.room .room-person[data-active='true']:has(.room-bio) {
+  --ghosts-height: clamp(84px, 13dvh, 130px);
+}
+
 /* Keep the clock and hang-up/report controls visible even with long device names or errors. */
 .room .room-clock {
   position: sticky;
@@ -220,6 +234,48 @@
   border: 0;
   background: none;
   font-size: 21px;
+}
+
+.room .talk-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 4px var(--space);
+  padding: 6px 6px 6px 14px;
+  text-align: start;
+  background: #ffffff12;
+  border: 1px solid #ffffff26;
+  border-radius: var(--control-radius);
+}
+
+.talk-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.talk-card span {
+  display: block;
+  font-size: 12px;
+  color: var(--blush);
+}
+
+.talk-card p {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.talk-card button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--apricot);
+  background: none;
+  border: 0;
+  border-radius: 50%;
 }
 
 .room .room-social {
@@ -439,6 +495,12 @@
 @media (max-height: 700px) {
   .call-page .room {
     --space: 7px;
+  }
+  [data-active='true'] .room-bio {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
   .room .room-actions {
     gap: 6px;

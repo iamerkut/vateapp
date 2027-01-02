@@ -92,8 +92,22 @@ export class Matching {
     try {
       await this.cache.client.zremrangebyscore('match:queue', '-inf', String(Date.now() - 35000));
       const ids = (await this.cache.client.zrange('match:queue', 0, '99')).filter((x) => x !== uid);
-      while (ids.length) {
-        const peer = ids.splice(randomInt(ids.length), 1)[0];
+      // New people first, in random order; then earlier partners, the longest ago first.
+      const met = (
+        await this.db.query(
+          `SELECT peer FROM (
+             SELECT CASE WHEN member_a=$1 THEN member_b ELSE member_a END AS peer,
+                    MAX(created_at) AS last
+             FROM calls
+             WHERE (member_a=$1 OR member_b=$1) AND created_at>now()-interval '7 days'
+             GROUP BY 1) recent
+           WHERE peer=ANY($2::uuid[]) ORDER BY last`,
+          [uid, ids],
+        )
+      ).rows.map((row) => row.peer);
+      const fresh = ids.filter((x) => !met.includes(x));
+      while (fresh.length || met.length) {
+        const peer = fresh.length ? fresh.splice(randomInt(fresh.length), 1)[0] : met.shift();
         const id = await this.db.tx(async (db) => {
           const rows = (
             await db.query(

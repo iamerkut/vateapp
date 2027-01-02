@@ -79,6 +79,11 @@ function CardContent({ person }: { person: Person }) {
           </li>
         )}
       </ul>
+      {person.bio && (
+        <p className="swipe-bio" dir="auto">
+          {person.bio}
+        </p>
+      )}
     </>
   );
 }

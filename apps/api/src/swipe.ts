@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Db, goldSQL, person, user } from './db.js';
+import { Db, goldSQL, person, shownBio, user } from './db.js';
 import { Cache } from './redis.js';
 import { DirectCalls, swipePausedSQL } from './direct-calls.js';
 import { compatible } from './matching.js';
@@ -69,7 +69,9 @@ export class Swipe {
       await redis.zadd(SEEN + uid, ...shown.flatMap((row) => [now, row.id]));
       await redis.expire(SEEN + uid, SEEN_SECONDS);
     }
-    return { people: shown.map((row) => ({ ...person(row), photo: row.photo })) };
+    return {
+      people: shown.map((row) => ({ ...person(row), photo: row.photo, bio: shownBio(row) })),
+    };
   }
 
   /** Stops reports against arbitrary ids: only people on this viewer's recent cards count. */

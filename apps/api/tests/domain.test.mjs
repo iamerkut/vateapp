@@ -622,6 +622,19 @@ test('public profile does not expose hidden region or email', async () => {
   assert.equal(state.call.person.email, undefined);
   assert.ok(state.data.profile.email);
 });
+test('the text about someone is shown only with their permission and only during live contact', async () => {
+  const state = () => new State(db, stateCache).bootstrap(a);
+  const set = (patch) =>
+    db.query('UPDATE users SET profile=profile||$2::jsonb WHERE id=$1', [b, JSON.stringify(patch)]);
+  await set({ bio: 'Kahve ve deniz.' });
+  assert.equal((await state()).call.person.bio, '', 'texts written as private stay private');
+  await set({ showBio: true });
+  const view = await state();
+  assert.equal(view.call.person.bio, 'Kahve ve deniz.');
+  assert.equal(JSON.stringify(view.data).includes('Kahve ve deniz.'), false);
+  await set({ showBio: false });
+  assert.equal((await state()).call.person.bio, '');
+});
 test('password hashing, email verification and single-use tokens', async () => {
   const password = 'LongPassword123!';
   const hash = await hashPassword(password);
@@ -1344,6 +1357,38 @@ test('a cancelled search cannot be re-queued by a late join request', async () =
   assert.equal(redis.values.has('match:queue:' + a), false);
   assert.deepEqual(await matching.join(a, randomUUID()), { queued: true });
   assert.equal((await row('SELECT seeking FROM users WHERE id=$1', [a])).seeking, true);
+});
+test('random matching prefers new people and returns to earlier partners only when alone', async () => {
+  const { Matching } = await import('../dist/matching.js');
+  const free = () => db.query('UPDATE users SET active_call_id=NULL,seeking=false');
+  const met = (peer, ago) =>
+    db.query(
+      `INSERT INTO calls(id,member_a,member_b,state,created_at,ended_at)
+       VALUES($1,$2,$3,'ended',now()-$4::interval,now())`,
+      [randomUUID(), a, peer, ago],
+    );
+  const pair = async (...waiting) => {
+    await free();
+    const redis = memoryRedis();
+    const matching = new Matching(db, redis, events, {}, { create: async () => {} });
+    for (const id of waiting) {
+      await db.query('UPDATE users SET seeking=true WHERE id=$1', [id]);
+      await redis.client.zadd('match:queue', Date.now(), id);
+    }
+    const { callId } = await matching.join(a);
+    const made = await row('SELECT member_b FROM calls WHERE id=$1', [callId]);
+    await free();
+    await db.query('DELETE FROM calls WHERE id=$1', [callId]);
+    return made.member_b;
+  };
+  await free();
+  await db.query("UPDATE calls SET created_at=now()-interval '30 days'");
+  await met(b, '1 hour');
+  for (let i = 0; i < 8; i++) assert.equal(await pair(b, c), c);
+  assert.equal(await pair(b), b, 'nobody else is waiting');
+  await met(c, '1 minute');
+  for (let i = 0; i < 8; i++) assert.equal(await pair(b, c), b, 'the longest ago comes first');
+  await free();
 });
 test('topics saved before the feature was removed no longer affect matching or reach the client', async () => {
   const { Matching } = await import('../dist/matching.js');

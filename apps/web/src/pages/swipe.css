@@ -77,6 +77,9 @@
   background: linear-gradient(to top, #1c0f0cf2 4%, #1c0f0cb8 30%, transparent 62%);
   pointer-events: none;
 }
+.swipe-card:has(.swipe-photo):has(.swipe-bio)::after {
+  background: linear-gradient(to top, #1c0f0cf2 20%, #1c0f0cc4 48%, transparent 82%);
+}
 .swipe-photo ~ * {
   z-index: 1;
 }
@@ -104,6 +107,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+.swipe-bio {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .swipe-stamp {
   position: absolute;
@@ -175,6 +185,20 @@
   }
   .swipe-ghost {
     width: 170px;
+  }
+  .swipe-card:has(.swipe-bio) {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .swipe-card:has(.swipe-bio) .swipe-ghost {
+    display: none;
+  }
+  .swipe-bio {
+    display: -webkit-box;
+    font-size: 14px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
   .swipe-deck {
     height: clamp(240px, 46dvh, 330px);

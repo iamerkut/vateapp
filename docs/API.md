@@ -27,7 +27,7 @@ HTTP temel yol: `/api`. Gövdeler JSON. Çerezle oturum. Yazma istekleri doğru 
 | `DELETE /calls/:id/heart`        | Bu görüşmede gönderilen kalbi ve notu geri çek                                                   |
 | `POST /calls/:id/report`         | `{reason,detail,block}`                                                                          |
 | `POST /calls/:id/rating`         | `{rating:1..5}`                                                                                  |
-| `PATCH /profile`                 | Ad, cinsiyet, bölge, bio, görünürlük; e-posta değişmez                                           |
+| `PATCH /profile`                 | Ad, cinsiyet, bölge, `bio`, `showBio`, `showRegion`; `showBio` olmadan gelen `bio` gizli kalır   |
 | `PUT /profile/avatar`            | `{image}`; base64 JPEG, en çok 64 KB → `{version}`                                               |
 | `PATCH /profile/avatar`          | `{swipeVisible}`; fotoğrafı Swipe kartında göster/gizle                                          |
 | `DELETE /profile/avatar`         | Profil fotoğrafını kaldır                                                                        |

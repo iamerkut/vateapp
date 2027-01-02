@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Db, user, person, goldSQL } from './db.js';
+import { Db, user, person, shownBio, goldSQL } from './db.js';
 import { Cache } from './redis.js';
 import { avatarVisibleSQL } from './avatars.js';
 @Injectable()
@@ -22,6 +22,11 @@ export class State {
       )
     ).rows;
     const map = new Map(peers.map((p) => [p.id, person(p)]));
+    // The text about someone belongs to a live contact, not to history or friend lists.
+    const withBio = (id: string) => ({
+      ...map.get(id)!,
+      bio: shownBio(peers.find((p) => p.id === id)),
+    });
     const [
       friends,
       requests,
@@ -181,7 +186,7 @@ export class State {
         call && call.state !== 'ended'
           ? {
               id: call.id,
-              person: map.get(call.member_a === uid ? call.member_b : call.member_a),
+              person: withBio(call.member_a === uid ? call.member_b : call.member_a),
               status: call.state,
               startedAt: call.started_at ? new Date(call.started_at).getTime() : 0,
               expiresAt: call.expires_at ? new Date(call.expires_at).getTime() : 0,
@@ -194,7 +199,7 @@ export class State {
             id: invite.id,
             kind: invite.kind,
             direction: invite.to_id === uid ? 'incoming' : 'outgoing',
-            person: map.get(invite.from_id === uid ? invite.to_id : invite.from_id),
+            person: withBio(invite.from_id === uid ? invite.to_id : invite.from_id),
             expiresAt: new Date(invite.expires_at).getTime(),
           }
         : null,

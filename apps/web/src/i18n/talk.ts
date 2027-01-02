@@ -1,0 +1,56 @@
+import type { Catalog } from './index';
+
+const catalog: Catalog = {
+  de: {
+    'Sohbet için bir soru': 'Eine Frage für euch',
+    'Başka soru': 'Andere Frage',
+    'Son zamanlarda seni en çok ne güldürdü?':
+      'Was hat dich zuletzt so richtig zum Lachen gebracht?',
+    'Boş bir pazar günün nasıl geçer?': 'Wie sieht dein perfekter freier Sonntag aus?',
+    'Hangi şarkıyı hiç bıkmadan dinlersin?': 'Welches Lied kannst du immer wieder hören?',
+    'Yarın bir yere gidebilsen neresi olurdu?': 'Wohin würdest du reisen, wenn es morgen losginge?',
+    'En iyi yaptığın yemek ne?': 'Was kannst du am besten kochen?',
+    'Sabah insanı mısın, gece kuşu mu?': 'Bist du Frühaufsteher oder Nachteule?',
+    'Son izlediğin güzel film veya dizi hangisi?':
+      'Welcher Film oder welche Serie hat dir zuletzt gefallen?',
+    'Çocukken ne olmak isterdin?': 'Was wolltest du als Kind werden?',
+    'Seni hemen mutlu eden küçük şey ne?': 'Welche Kleinigkeit macht dich sofort glücklich?',
+    'Öğrenmek istediğin bir şey var mı?': 'Was würdest du gern noch lernen?',
+    'Arkadaşların seni nasıl anlatır?': 'Wie würden deine Freunde dich beschreiben?',
+    'Kahve mi, çay mı? Nasıl içersin?': 'Kaffee oder Tee? Und wie am liebsten?',
+    'Bugünün en güzel anı neydi?': 'Was war heute dein schönster Moment?',
+    'Hangi konuda saatlerce konuşabilirsin?': 'Worüber könntest du stundenlang reden?',
+    'Aldığın en iyi tavsiye neydi?': 'Was war der beste Rat, den du je bekommen hast?',
+    'Deniz mi, dağ mı?': 'Meer oder Berge?',
+    'Gizli bir yeteneğin var mı?': 'Hast du ein verstecktes Talent?',
+    'En son ne zaman yeni bir şey denedin?': 'Wann hast du zuletzt etwas Neues ausprobiert?',
+    'Bir insanda ilk neye dikkat edersin?': 'Worauf achtest du bei Menschen zuerst?',
+    'Bu yıl için bir hayalin var mı?': 'Hast du einen Traum für dieses Jahr?',
+  },
+  en: {
+    'Sohbet için bir soru': 'A question for you two',
+    'Başka soru': 'Another question',
+    'Son zamanlarda seni en çok ne güldürdü?': 'What made you laugh the most lately?',
+    'Boş bir pazar günün nasıl geçer?': 'What does a free Sunday look like for you?',
+    'Hangi şarkıyı hiç bıkmadan dinlersin?': 'Which song never gets old for you?',
+    'Yarın bir yere gidebilsen neresi olurdu?': 'If you could travel tomorrow, where would you go?',
+    'En iyi yaptığın yemek ne?': 'What’s the best dish you make?',
+    'Sabah insanı mısın, gece kuşu mu?': 'Are you an early bird or a night owl?',
+    'Son izlediğin güzel film veya dizi hangisi?':
+      'What’s the last great film or series you watched?',
+    'Çocukken ne olmak isterdin?': 'What did you want to be as a child?',
+    'Seni hemen mutlu eden küçük şey ne?': 'What little thing instantly makes you happy?',
+    'Öğrenmek istediğin bir şey var mı?': 'Is there something you’d love to learn?',
+    'Arkadaşların seni nasıl anlatır?': 'How would your friends describe you?',
+    'Kahve mi, çay mı? Nasıl içersin?': 'Coffee or tea? How do you take it?',
+    'Bugünün en güzel anı neydi?': 'What was the best moment of your day?',
+    'Hangi konuda saatlerce konuşabilirsin?': 'What could you talk about for hours?',
+    'Aldığın en iyi tavsiye neydi?': 'What’s the best advice you’ve ever received?',
+    'Deniz mi, dağ mı?': 'Sea or mountains?',
+    'Gizli bir yeteneğin var mı?': 'Do you have a hidden talent?',
+    'En son ne zaman yeni bir şey denedin?': 'When did you last try something new?',
+    'Bir insanda ilk neye dikkat edersin?': 'What do you notice first about someone?',
+    'Bu yıl için bir hayalin var mı?': 'Do you have a dream for this year?',
+  },
+};
+export default catalog;

@@ -40,6 +40,8 @@ export interface Person {
   gold: boolean;
   color: 'coral' | 'peach' | 'sage';
   avatar?: string | null;
+  /** Shown text about them; set only in the Swipe deck, call invitations and calls. */
+  bio?: string;
   /** Card photo; set only in the Swipe deck. */
   photo?: string | null;
   presence?: 'online' | 'busy' | 'offline';
@@ -52,6 +54,8 @@ export interface Profile {
   city: string;
   country: string;
   bio: string;
+  /** Missing means the person has not decided yet; the server then keeps the text private. */
+  showBio?: boolean;
   showRegion: boolean;
   language?: string;
   gender: 'Kadın' | 'Erkek' | 'Belirtmek istemiyorum';

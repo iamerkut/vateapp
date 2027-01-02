@@ -40,9 +40,12 @@ writeFileSync(
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     result.microphone = stream.getAudioTracks()[0].readyState;
   } catch (e) { result.microphone = e.name + ': ' + e.message; }
-  // Informational: the web view may still show its own question here.
-  result.location = await new Promise((done) =>
-    navigator.geolocation.getCurrentPosition(() => done('ok'), (e) => done(e.code + ': ' + e.message), { timeout: 8000 }));
+  // Informational. The location timeout only starts after the permission question is answered,
+  // and nobody answers it here, so this waits no longer than its own timer.
+  result.location = await new Promise((done) => {
+    setTimeout(() => done('no answer'), 10000);
+    navigator.geolocation.getCurrentPosition(() => done('ok'), (e) => done(e.code + ': ' + e.message), { timeout: 8000 });
+  });
   console.log('VATE_CHECK ' + JSON.stringify(result));
   </script>`,
 );

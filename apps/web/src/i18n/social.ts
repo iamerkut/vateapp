@@ -25,8 +25,11 @@ const catalog: Catalog = {
     'İlk buluşmada': 'Beim ersten Date',
     'Beni güldüren şey': 'Was mich zum Lachen bringt',
     'En sevdiğim şarkı': 'Mein Lieblingslied',
-    'Bu yazı otomatik paylaşılmaz. Kalp gönderirken özel notuna kopyalayabilirsin.':
-      'Dieser Text wird nicht automatisch geteilt. Wenn du ein Herz sendest, kannst du ihn in deine persönliche Nachricht kopieren.',
+    'Telefon, adres veya sosyal medya hesabı yazma. Kalp notuna da kopyalayabilirsin.':
+      'Schreib keine Telefonnummer, Adresse oder Social-Media-Konten hinein. Du kannst den Text auch in deine Herz-Nachricht kopieren.',
+    'Hakkında yazımı göster': 'Meinen Text zeigen',
+    'Swipe kartında, aramada ve görüşmede görünsün.':
+      'Sichtbar auf deiner Swipe-Karte, beim Anruf und im Gespräch.',
     'Aramayı temizle': 'Suche löschen',
     'Geçmişte ara': 'Anrufverlauf durchsuchen',
     'Puan ver': 'Bewerten',
@@ -81,8 +84,11 @@ const catalog: Catalog = {
     'İlk buluşmada': 'On a first date',
     'Beni güldüren şey': 'What makes me laugh',
     'En sevdiğim şarkı': 'My favorite song',
-    'Bu yazı otomatik paylaşılmaz. Kalp gönderirken özel notuna kopyalayabilirsin.':
-      'This text isn’t shared automatically. You can copy it into your private note when sending a heart.',
+    'Telefon, adres veya sosyal medya hesabı yazma. Kalp notuna da kopyalayabilirsin.':
+      'Don’t include a phone number, address or social media account. You can also copy it into your heart note.',
+    'Hakkında yazımı göster': 'Show my bio',
+    'Swipe kartında, aramada ve görüşmede görünsün.':
+      'Visible on your Swipe card, when calling and during a call.',
     'Aramayı temizle': 'Clear search',
     'Geçmişte ara': 'Search call history',
     'Puan ver': 'Rate',
