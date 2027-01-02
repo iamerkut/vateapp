@@ -4,7 +4,6 @@ import {
   Crown,
   GalleryHorizontalEnd,
   Phone,
-  ShieldCheck,
   SlidersHorizontal,
   X,
   Timer,
@@ -73,7 +72,7 @@ export function Home() {
       </section>
       <div className="discovery-notes grid gap-section sm:grid-cols-2">
         <button
-          className="panel matching-note sm:col-span-2"
+          className="panel matching-note"
           disabled={busy}
           onClick={() => navigate('matching-preferences')}
         >
@@ -83,16 +82,6 @@ export function Home() {
           <span>
             <strong>{t('Eşleşme tercihleri')}</strong>
             <small>{filters(d)}</small>
-          </span>
-          <ChevronRight size={18} />
-        </button>
-        <button className="panel" onClick={() => navigate('community')}>
-          <span className="note-emblem">
-            <ShieldCheck size={22} />
-          </span>
-          <span>
-            <strong>{t('Kontrol sende.')}</strong>
-            <small>{t('İstediğin an bitir, bildir veya engelle.')}</small>
           </span>
           <ChevronRight size={18} />
         </button>
